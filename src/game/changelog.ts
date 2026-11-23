@@ -131,8 +131,8 @@ export const CHANGELOG: Release[] = [
       },
       {
         tag: 'Tower',
-        title: 'The Sea’s places on their own ground',
-        text: 'On the Sea’s floors every place stood on the same round disc of grey stones with a ring drawn round it. Now each has its own paving, and none ends in a circle: the market is a square of cobbles crossed by two bands of big slabs, the fort a yard of long slabs squared to its walls, the lighthouse and the beacon stand in rings of stone round their foot, and at the edge the stones thin out and the grass creeps in.',
+        title: 'Every Climb place on its own ground',
+        text: 'On every Climb floor the places stood on the same round disc of stones with a ring drawn round it. Now each kind has its own paving, and none ends in a circle: a market or a caravanserai is a square of cobbles crossed by two bands of big slabs, a fort or a keep a yard of long slabs, a lighthouse, a tower, a shrine or the War’s hill stands in rings of stone round its foot, the giants’ floor and the War’s ridges are old and broken, and the Sands keep their turquoise band as a border that breaks with the edge. At the edge the stones thin out over trodden earth and the grass creeps in.',
       },
     ],
   },

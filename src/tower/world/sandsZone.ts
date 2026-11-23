@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { crateLoaded, hv, tent, type Put, type Role } from './propParts';
 import { along, roadNet } from './roads';
+import { paintPlaza, type PlazaSpec } from './plazas';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, floorOfArena, planCamp } from './campDress';
@@ -186,6 +187,9 @@ function paint(look: SandsLook, geo: Desert, L: number, extra?: (g: CanvasRender
     // the depth's own (sandsDepth.ts): drifts in the rocks' lee, pebbles, the oasis pools, the dig's grid
     extra?.(g, X, Z, ppm);
     // The courts: square flags, a ring of turquoise tiles and two thin brass rings round the rim; the camp is packed earth.
+    // (2026-11-23, "The places' ground": plazas.ts) each kind its own paving, its edge breaking up; no ring round it
+    const plaza = (p: { x: number; z: number }, r: number, pattern: PlazaSpec['pattern'], shape: PlazaSpec['shape'], size: number, more: Partial<PlazaSpec> = {}) =>
+      paintPlaza(g, { px: X(p.x - RING.x), pz: Z(p.z - RING.z), ppm, r, pattern, shape, size, base: FLAG, joint: [74, 60, 50], soil: null, creep: null, border: TILE, seed: p.x * 31 + p.z * 17 + look.seed, ...more });
     for (const p of look.places) {
       const dx = p.x - RING.x, dz = p.z - RING.z, cx = X(dx), cz = Z(dz), r = p.r;
       if (p.kind === 'camp') {
@@ -196,16 +200,18 @@ function paint(look: SandsLook, geo: Desert, L: number, extra?: (g: CanvasRender
         g.beginPath(); g.arc(cx, cz, (rr + 2.5) * ppm, 0, Math.PI * 2); g.fill();
         continue;
       }
-      g.save(); g.beginPath(); g.arc(cx, cz, r * ppm, 0, Math.PI * 2); g.clip();
-      g.fillStyle = '#4a3c32'; g.fillRect(cx - r * ppm, cz - r * ppm, r * 2 * ppm, r * 2 * ppm);
-      for (let z = -r; z < r; z += 1.5) for (let x = -r; x < r; x += 1.5) {
-        g.fillStyle = rgb(FLAG, 0.88 + 0.26 * rnd());
-        g.fillRect(cx + (x + ((((z + r) / 1.5) | 0) % 2) * 0.75) * ppm + 0.1 * ppm, cz + z * ppm + 0.1 * ppm, 1.3 * ppm, 1.3 * ppm);
+      switch (p.kind) {
+        case 'serai': plaza(p, r, 'cobbles', 'square', 0.5); break; // the caravanserai's yard, its gutters crossing
+        case 'fort': plaza(p, r - 0.5, 'flags', 'square', 1.1); break;
+        case 'tombs': plaza(p, r - 0.5, 'flags', 'square', 1.2, { wear: 0.3 }); break;
+        case 'tower': plaza(p, r - 1, 'rings', 'round', 1.0, { foot: 2.4 }); break;
+        case 'shrine': plaza(p, r - 1, 'rings', 'round', 0.9, { foot: 1.2 }); break;
+        case 'oasis': plaza(p, r - 1, 'flags', 'round', 1.0); break;
+        case 'dig': plaza(p, r - 1, 'flags', 'square', 1.3, { wear: 0.75, border: null }); break; // a floor half dug up
+        case 'ruins': plaza(p, r, 'flags', 'round', 1.3, { wear: 0.6 }); break;
+        case 'raiders': plaza(p, r - 1.5, 'flags', 'round', 1.2, { wear: 0.5, border: null }); break;
+        default: plaza(p, r - 0.5, 'flags', 'round', 1.1);
       }
-      g.restore();
-      g.strokeStyle = rgb(TILE); g.lineWidth = 0.34 * ppm; g.beginPath(); g.arc(cx, cz, (r - 0.5) * ppm, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = '#8a6a32'; g.lineWidth = 0.08 * ppm;
-      for (const rr of [r - 0.22, r - 0.78]) { g.beginPath(); g.arc(cx, cz, rr * ppm, 0, Math.PI * 2); g.stroke(); }
     }
   });
 }

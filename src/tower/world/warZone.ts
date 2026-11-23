@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { barrel, cot, crateLoaded, hv, tent, type Put, type Role } from './propParts';
 import { along, offsetLine, roadNet } from './roads';
+import { paintPlaza, type PlazaSpec } from './plazas';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, planCamp } from './campDress';
 import { Glows } from '../../arenas/real';
@@ -85,7 +86,7 @@ export function noiseOf(seed: number) {
 // --- the palette (sRGB): the ground's colours, a shade duller than the heroes -------------------------------------------------
 const EARTH: RGB = [104, 88, 70], MUD: RGB = [74, 62, 52], GRASS: RGB = [88, 94, 62], GRASS_DRY: RGB = [116, 108, 74], SCORCH: RGB = [54, 48, 44];
 const BANK: RGB = [96, 80, 62], HILL: RGB = [82, 90, 60], HILL_FAR: RGB = [92, 96, 76];
-const SLAB: RGB = [96, 98, 104], JOINT = '#2a2a2e', BRASS = '#9a7a38';
+const SLAB: RGB = [96, 98, 104];
 
 /** The world's shape past the outline, from offsets (dx, dz). */
 export function battlefield(rim: number[], seed: number) {
@@ -206,6 +207,9 @@ function paint(look: WarLook, geo: Battlefield, L: number) {
       }, 0.65);
     }
     // The places: paved rounds with a brass ring at the ridges, works, hill, siege and keep; trodden earth at the camp; ash at the farm.
+    // (2026-11-23, "The places' ground": plazas.ts) each kind its own paving, its edge breaking up; no ring round it
+    const plaza = (p: { x: number; z: number }, r: number, pattern: PlazaSpec['pattern'], shape: PlazaSpec['shape'], size: number, more: Partial<PlazaSpec> = {}) =>
+      paintPlaza(g, { px: X(p.x - RING.x), pz: Z(p.z - RING.z), ppm, r, pattern, shape, size, base: SLAB, joint: [42, 42, 46], soil: MUD, creep: GRASS, border: null, seed: p.x * 31 + p.z * 17 + look.seed, ...more });
     for (const p of look.places) {
       const dx = p.x - RING.x, dz = p.z - RING.z, cx = X(dx), cz = Z(dz), r = p.r;
       if (p.kind === 'camp' || p.kind === 'hospital' || p.kind === 'wagons') {
@@ -219,16 +223,14 @@ function paint(look: WarLook, geo: Battlefield, L: number) {
         blob(dx, dz, r * 0.9, rgb(SCORCH, 1.1, 0.75), 9, 1.1);
         continue;
       }
-      g.save(); g.beginPath(); g.arc(cx, cz, r * ppm, 0, Math.PI * 2); g.clip();
-      g.fillStyle = JOINT; g.fillRect(cx - r * ppm, cz - r * ppm, r * 2 * ppm, r * 2 * ppm);
-      for (let z = -r; z < r; z += 1.5) for (let x = -r; x < r; x += 1.5) {
-        if (rnd() < 0.1) continue;
-        g.fillStyle = rgb(SLAB, 0.88 + 0.24 * rnd());
-        g.fillRect(cx + (x + ((((z + r) / 1.5) | 0) % 2) * 0.7) * ppm + 0.08 * ppm, cz + z * ppm + 0.08 * ppm, 1.34 * ppm, 1.34 * ppm);
+      switch (p.kind) {
+        case 'keep': plaza(p, r - 0.5, 'flags', 'square', 1.1); break; // the keep's yard
+        case 'works': plaza(p, r - 0.5, 'cobbles', 'square', 0.55, { wear: 0.2 }); break; // the siege works' yard, cobbled
+        case 'hill': plaza(p, r - 1, 'rings', 'round', 1.0, { foot: 1.6 }); break; // round the hill's top
+        case 'ridge': plaza(p, r - 1, 'flags', 'round', 1.2, { wear: 0.35 }); break; // a lookout's old floor on the ridge
+        case 'siege': plaza(p, r - 0.5, 'flags', 'round', 1.3, { wear: 0.55 }); break; // broken by the siege
+        default: plaza(p, r - 0.5, 'flags', 'round', 1.2, { wear: 0.3 });
       }
-      g.restore();
-      g.strokeStyle = BRASS; g.lineWidth = 0.12 * ppm;
-      g.beginPath(); g.arc(cx, cz, (r - 0.3) * ppm, 0, Math.PI * 2); g.stroke();
     }
   });
 }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { campFire, crateLoaded, hut, hv, menhir, stump, tent, type Put, type Role } from './propParts';
 import { along, roadNet } from './roads';
+import { paintPlaza, type PlazaSpec } from './plazas';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, floorOfArena, planCamp } from './campDress';
@@ -163,31 +164,23 @@ function paint(look: WoodLook, land: Land, L: number, extra?: (g: CanvasRenderin
       g.fillStyle = gr;
       g.beginPath(); g.arc(X(dx), Z(dz), (r + edge) * ppm, 0, Math.PI * 2); g.fill();
     };
-    const flags = (dx: number, dz: number, r: number, size: number, base: RGB) => {
-      g.save(); g.beginPath(); g.arc(X(dx), Z(dz), r * ppm, 0, Math.PI * 2); g.clip();
-      g.fillStyle = '#3c4430'; g.fillRect(X(dx - r), Z(dz - r), 2 * r * ppm, 2 * r * ppm);
-      for (let z = dz - r; z < dz + r; z += size) for (let x = dx - r + ((((z - dz) / size) | 0) % 2) * size * 0.5; x < dx + r; x += size) {
-        const t = 0.82 + 0.3 * rnd();
-        g.fillStyle = `rgb(${Math.round(base[0] * t)},${Math.round(base[1] * t)},${Math.round(base[2] * t)})`;
-        const inset = size * 0.1;
-        g.beginPath(); g.roundRect(X(x) + inset * ppm, Z(z) + inset * ppm, (size - 2 * inset) * ppm, (size - 2 * inset) * ppm, size * 0.25 * ppm); g.fill();
-      }
-      g.restore();
-      g.strokeStyle = 'rgba(201,162,74,0.55)'; g.lineWidth = 0.12 * ppm;
-      g.beginPath(); g.arc(X(dx), Z(dz), (r - 0.1) * ppm, 0, Math.PI * 2); g.stroke();
-    };
+    // (2026-11-23, "The places' ground": plazas.ts) each kind its own paving, its edge breaking up; no ring round it
+    const plaza = (p: { x: number; z: number }, r: number, pattern: PlazaSpec['pattern'], shape: PlazaSpec['shape'], size: number, more: Partial<PlazaSpec> = {}) =>
+      paintPlaza(g, { px: X(p.x - RING.x), pz: Z(p.z - RING.z), ppm, r, pattern, shape, size, base: [110, 112, 96], joint: [60, 68, 48], soil: [84, 68, 48], creep: [76, 98, 52], border: null, seed: p.x * 31 + p.z * 17 + look.seed, ...more });
     for (const p of look.places) {
       const dx = p.x - RING.x, dz = p.z - RING.z;
       switch (p.kind) {
         case 'camp': disc(dx, dz, p.r - 0.5, rgba(DIRT, 0.85), 2.5); break;
-        case 'stones': case 'giants': case 'shrine': flags(dx, dz, p.r - 1.5, 1.3, [110, 112, 96]); break;
+        case 'stones': plaza(p, p.r - 1.5, 'rings', 'round', 1.2, { foot: 2.5, wear: 0.3 }); break; // the stone ring's old floor, round its middle
+        case 'giants': plaza(p, p.r - 1, 'flags', 'square', 1.3, { wear: 0.45 }); break; // the giants' floor, half under the moss
+        case 'shrine': plaza(p, p.r - 1.5, 'rings', 'round', 0.9, { foot: 1.2 }); break;
         case 'den': disc(dx, dz, p.r, 'rgba(70,56,40,0.8)', 3); break;
         case 'bramble': disc(dx, dz, p.r, 'rgba(76,52,58,0.55)', 3); break;
         case 'thicket': disc(dx, dz, p.r, 'rgba(50,46,34,0.6)', 3); break;
         case 'burners': disc(dx, dz, p.r, 'rgba(84,80,74,0.75)', 3); break;
         case 'spring': disc(dx, dz, p.r - 1, 'rgba(66,96,60,0.7)', 3); break;
         case 'hollow': disc(dx, dz, p.r, 'rgba(84,68,44,0.6)', 3); break;
-        case 'heart': disc(dx, dz, p.r, 'rgba(96,118,58,0.6)', 3); flags(dx, dz, 4, 1.1, [120, 124, 96]); break;
+        case 'heart': disc(dx, dz, p.r, 'rgba(96,118,58,0.6)', 3); plaza(p, 4.5, 'rings', 'round', 0.8, { foot: 0.8, base: [120, 124, 96], soil: null }); break;
         case 'lamps': disc(dx, dz, p.r, 'rgba(110,122,64,0.45)', 3); break;
       }
     }

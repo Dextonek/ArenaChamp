@@ -32,6 +32,8 @@ export interface PlazaSpec {
   creep?: RGB | null;
   /** `rings`: the bare foot in the middle (m). */
   foot?: number;
+  /** A band of coloured tiles inside its edge, following the outline and breaking with it (the Sands' turquoise; null: none). */
+  border?: RGB | null;
   /** How much of it is gone (0 kept, 1 a ruin): stones missing inside. */
   wear?: number;
   /** For its own random stream and its turn. */
@@ -124,6 +126,20 @@ export function paintPlaza(g: CanvasRenderingContext2D, o: PlazaSpec) {
     const cu = along ? 0 : t + S * 1.1, cv = along ? t + S * 1.1 : 0, x = cu * ca - cv * sa, z = cu * sa + cv * ca, at = q(x, z);
     if (at > 1 || (along && Math.abs(cv) < S * 1.2)) continue; // (the crossing laid once)
     stone(x, z, along ? S * 2.0 : S * 2.1, along ? S * 2.1 : S * 2.0, rot, at);
+  }
+
+  // the tiled band: square tiles along the outline at four fifths of its reach (a ray's `q` grows evenly with its length), a few gone
+  if (o.border) {
+    const t = S * 0.5, n = Math.round((2 * Math.PI * R * 0.8) / (t * 1.15));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, k = 0.8 / q(Math.cos(a), Math.sin(a)), x = Math.cos(a) * k, z = Math.sin(a) * k;
+      if (rnd() < 0.18 + 0.3 * (o.wear ?? 0)) continue;
+      const [bx, bz] = P(x, z), w = t * ppm;
+      g.save(); g.translate(bx, bz); g.rotate(a + (rnd() - 0.5) * 0.15);
+      g.fillStyle = rgba(o.joint, 0.7); g.fillRect(-w / 2 - 0.04 * ppm, -w / 2 - 0.04 * ppm, w + 0.08 * ppm, w + 0.08 * ppm);
+      g.fillStyle = rgba(o.border, 1, 0.85 + 0.25 * rnd()); g.fillRect(-w / 2 + 0.03 * ppm, -w / 2 + 0.03 * ppm, w - 0.06 * ppm, w - 0.06 * ppm);
+      g.restore();
+    }
   }
 
   // grass creeping in between the edge's stones, and old stains on the stone

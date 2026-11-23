@@ -22,6 +22,7 @@ for (const n of FLOORS) {
     _world.go(p.x + 1.5, p.z + p.r - 0.5);
     _world.step(0.6);
     _world.step(0.1);
+    for (const d of document.querySelectorAll('body > div')) if (/Choose a side|Two banners|KEEPER|Take:/.test(d.textContent ?? '') && !/Lyra|Bram/.test(d.textContent ?? '')) d.style.display = 'none';
     cam.position.set(p.x + 3, 17 + p.r * 0.6, p.z + 13 + p.r * 0.5);
     cam.lookAt(p.x, 0, p.z);
     cam.updateMatrixWorld();

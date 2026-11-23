@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { campFire, column, crateLoaded, hut, hv, type Put, type Role } from './propParts';
 import { roadNet } from './roads';
+import { paintPlaza, type PlazaSpec } from './plazas';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, floorOfArena, planCamp } from './campDress';
@@ -168,24 +169,7 @@ function paint(look: DeepLook, cave: Cave, L: number) {
       g.fillStyle = grad;
       g.fillRect(X(dx) - rad, Z(dz) - rad, rad * 2, rad * 2);
     }
-    const rgb = (b: number[], t: number) => `rgb(${Math.round(b[0] * t)},${Math.round(b[1] * t)},${Math.round(b[2] * t)})`;
-    /** Fitted flagstones in a disc (the crystal cavern's), a thin brass line round them. */
-    const flags = (dx: number, dz: number, r: number, s: number, base: number[], joint: string, line = true) => {
-      g.save();
-      g.beginPath(); g.arc(X(dx), Z(dz), r * ppm, 0, Math.PI * 2); g.clip();
-      g.fillStyle = joint;
-      g.fillRect(X(dx - r), Z(dz - r), 2 * r * ppm, 2 * r * ppm);
-      for (let z = dz - r; z < dz + r; z += s) for (let x = dx - r + ((((z - dz) / s) | 0) % 2) * s * 0.5; x < dx + r; x += s) {
-        g.fillStyle = rgb(base, 0.84 + 0.3 * rnd());
-        g.fillRect(X(x) + 1, Z(z) + 1, s * ppm - 2, s * ppm - 2);
-      }
-      g.restore();
-      if (line) {
-        g.strokeStyle = '#7a6030';
-        g.lineWidth = 0.1 * ppm;
-        g.beginPath(); g.arc(X(dx), Z(dz), (r - 0.3) * ppm, 0, Math.PI * 2); g.stroke();
-      }
-    };
+    /** Soft ground in a disc (packed earth, a pool's shore). */
     const disc = (dx: number, dz: number, r: number, inner: string, edge = 1.5) => {
       const grad = g.createRadialGradient(X(dx), Z(dz), 0, X(dx), Z(dz), (r + edge) * ppm);
       grad.addColorStop(0, inner);
@@ -210,17 +194,20 @@ function paint(look: DeepLook, cave: Cave, L: number) {
       g.restore();
     };
     // the plazas
+    // (2026-11-23, "The places' ground": plazas.ts) each kind its own paving, its edge breaking up; no ring round it
+    const plaza = (p: { x: number; z: number }, r: number, pattern: PlazaSpec['pattern'], shape: PlazaSpec['shape'], size: number, more: Partial<PlazaSpec> = {}) =>
+      paintPlaza(g, { px: X(p.x - RING.x), pz: Z(p.z - RING.z), ppm, r, pattern, shape, size, base: [62, 62, 80], joint: [13, 13, 20], soil: [40, 34, 30], creep: null, border: null, seed: p.x * 31 + p.z * 17 + look.seed, ...more });
     for (const p of look.places) {
       const dx = p.x - RING.x, dz = p.z - RING.z;
       switch (p.kind ?? p.id) {
         case 'camp': disc(dx, dz, p.r - 0.5, 'rgba(84,64,46,0.85)', 2); break; // packed earth round the fire
-        case 'hall': flags(dx, dz, p.r, 1.15, [66, 66, 86], '#0d0d14'); break; // the halls: the cavern's fitted flags
-        case 'yard': flags(dx, dz, p.r, 1.6, [60, 60, 74], '#121219'); break;
+        case 'hall': plaza(p, p.r, 'flags', 'square', 0.95, { base: [66, 66, 86], joint: [13, 13, 20] }); break; // the halls: the cavern's fitted flags
+        case 'yard': plaza(p, p.r, 'cobbles', 'square', 0.6, { base: [60, 60, 74], joint: [18, 18, 25], wear: 0.15 }); break;
         case 'rest': disc(dx, dz, p.r, 'rgba(70,52,38,0.8)', 2); break; // boards and earth under the huts
         case 'pools': disc(dx, dz, p.r, 'rgba(30,34,50,0.7)', 2.5); break;
-        case 'shore': flags(dx, dz, p.r - 1, 1.4, [54, 58, 70], '#0e1018', false); break;
+        case 'shore': plaza(p, p.r - 1, 'flags', 'round', 1.2, { base: [54, 58, 70], joint: [14, 16, 24], wear: 0.35 }); break;
         case 'shaft': disc(dx, dz, p.r, 'rgba(66,50,36,0.75)', 2); break;
-        case 'well': flags(dx, dz, p.r - 1, 1.2, [62, 62, 80], '#0d0d14'); break;
+        case 'well': plaza(p, p.r - 1, 'rings', 'round', 1.0, { foot: 1.6 }); break;
       }
     }
     // the mine's track along each path: a dark bed, timber sleepers across, two iron rails
