@@ -49,7 +49,9 @@ export function startGate(run: PieceRun, g: GateDef, floor: number) {
   // applied: not the walk, not the damage, not the health. That is the rule, said on the screen, and not a cheat round it.
   run.note(`gate: ${foe.name} at level ${d.cpuLevel.name} in ${d.currentArena?.name ?? g.arena}, ${g.twist.name}; boons set aside`);
   run.hud?.setGoal(`Gate: beat ${foe.name} · ${g.twist.name}`);
-  run.hud?.say(GATE_RULE, `${foe.name} · ${g.twist.name}`, 4);
+  // (2026-11-23) a short title and the rule under it: the whole rule as the title ran to two lines across the screen, four on a phone
+  run.hud?.say('The gate', `${GATE_RULE}
+${foe.name} · ${g.twist.name}`, 4);
   run.watch((result) => ({ won: result === 'win', hp: input.hp, seconds: d.result?.seconds ?? 0 }));
   if (input.mode === 'play') {
     void d.whenReady().then(() => {

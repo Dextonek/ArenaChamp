@@ -21,7 +21,9 @@ export class PieceHud {
     this.goalEl.style.cssText = 'font:600 13px ui-sans-serif,system-ui;color:#f2e6c8;margin-top:2px;';
     this.title.textContent = title;
     this.root.append(this.title, this.goalEl);
-    this.banner.style.cssText = 'position:fixed;left:0;right:0;top:22%;z-index:9;text-align:center;pointer-events:none;display:none;text-shadow:0 2px 8px #000;padding:0 16px;';
+    // (2026-11-23) below the goal's box, not across it: at 22 % it lay on the box (160 px down; a phone's at 172 px); on a phone between
+    // the hero and the thumbs' controls
+    this.banner.style.cssText = `position:fixed;left:0;right:0;top:${innerWidth < 760 ? 60 : 30}%;z-index:9;text-align:center;pointer-events:none;display:none;text-shadow:0 2px 8px #000;padding:0 16px;`;
     this.dark.className = 'tower-night';
     this.dark.style.cssText = 'position:fixed;inset:0;z-index:1;pointer-events:none;display:none;' +
       'background:radial-gradient(circle at 50% 56%,rgba(0,0,0,0) 0,rgba(0,0,0,0) 13%,rgba(2,2,8,0.96) 30%);';
@@ -50,7 +52,7 @@ export class PieceHud {
     big.style.cssText = `font:800 ${small ? 26 : 38}px ui-serif,Georgia,serif;letter-spacing:3px;color:#ffd27a;`;
     big.textContent = title;
     const line = document.createElement('div');
-    line.style.cssText = `font:600 ${small ? 13 : 16}px ui-sans-serif,system-ui;color:#f2e6c8;margin-top:4px;`;
+    line.style.cssText = `font:600 ${small ? 13 : 16}px ui-sans-serif,system-ui;color:#f2e6c8;margin-top:4px;white-space:pre-line;`;
     line.textContent = sub;
     this.banner.replaceChildren(big, line);
     this.banner.style.display = '';

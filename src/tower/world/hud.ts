@@ -83,10 +83,12 @@ export class WorldHud {
     this.othersEl.style.cssText = `font:600 ${s ? 10 : 11}px ui-sans-serif,system-ui;color:#a8e0b0;display:none;`;
     this.root.append(this.titleEl, this.lawEl, row, this.statEl, this.othersEl, this.quests);
 
-    this.banner.style.cssText = `position:fixed;left:50%;top:${s ? 46 : 17}%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;display:none;text-align:center;max-width:92vw;text-shadow:0 3px 14px #000;transition:opacity 0.5s;`;
+    // (2026-11-23: a phone's at 63 %, under the hero: at 46 % a name of two lines lay across the floor's panel)
+    this.banner.style.cssText = `position:fixed;left:50%;top:${s ? 63 : 17}%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;display:none;text-align:center;max-width:92vw;text-shadow:0 3px 14px #000;transition:opacity 0.5s;`;
     this.arrow.style.cssText = 'position:fixed;left:0;top:0;z-index:5;pointer-events:none;display:none;width:34px;height:34px;margin:-17px 0 0 -17px;';
     this.flood.style.cssText = 'position:fixed;inset:0;z-index:2;pointer-events:none;display:none;box-shadow:inset 0 0 90px 24px rgba(40,120,170,0.55);background:rgba(30,90,130,0.12);';
-    this.card.style.cssText = `position:fixed;left:50%;bottom:${TOUCH ? 150 : 40}px;transform:translateX(-50%);z-index:10;display:none;width:min(440px,calc(100vw - 20px));box-sizing:border-box;padding:12px 14px;border-radius:12px;background:rgba(14,11,12,0.95);border:2px solid #8a7a52;box-shadow:0 6px 24px #000c;color:#f2e6c8;font:500 14px/1.4 ui-sans-serif,system-ui;`;
+    // (2026-11-23: a desktop's card above the spell bar, which takes the lowest 75 px or so: at 40 px it covered the bar's middle)
+    this.card.style.cssText = `position:fixed;left:50%;bottom:${TOUCH ? 150 : 118}px;transform:translateX(-50%);z-index:10;display:none;width:min(440px,calc(100vw - 20px));box-sizing:border-box;padding:12px 14px;border-radius:12px;background:rgba(14,11,12,0.95);border:2px solid #8a7a52;box-shadow:0 6px 24px #000c;color:#f2e6c8;font:500 14px/1.4 ui-sans-serif,system-ui;`;
     this.cards.style.cssText = `position:fixed;left:50%;bottom:${TOUCH ? 150 : 40}px;transform:translateX(-50%);z-index:10;display:none;gap:8px;width:min(620px,calc(100vw - 12px));box-sizing:border-box;`;
     this.result.style.cssText = 'position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(4,3,6,0.72);';
     this.doorEl.className = 'world-door';
