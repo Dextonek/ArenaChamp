@@ -50,7 +50,7 @@ the War's red soldiers still the old drawn figures, and the earlier reviews' sma
   turquoise band (`border`); the Deep's halls (fitted flags, square), yards (cobbles), shore (worn), well (rings); the War's keep (a slab
   yard), works (cobbles), hill (rings), ridges and siege (broken). Soft discs (camps, dens, pools, farms) as they were. Sheet
   `docs/tower/places/chapters-places-before-after.jpg` (floors 14, 24, 34, 44). Fights the same prints.
-- **Sample (2026-11-23), waiting on the user's nod: the roads' look, the Sea only** (the user: "i also hate the roads we need to
+- **Done (2026-11-23): the roads' look, all five chapters (the Sea first as a sample, then "Yes, all chapters")** (the user: "i also hate the roads we need to
   figure something with them"; asked what, "How they look": not their layout, not how many, not the roadside props). They were four
   clean stripes of one width (land.ts). New painter `src/tower/world/roadPaint.ts` (`paintDirtRoads`): laid in dabs, the width breathing
   13 %, ragged edges, two soft broken ruts with grass on the crown, puddles in the ruts, flat stones, pebbles and grass tufts over the
@@ -59,6 +59,11 @@ the War's red soldiers still the old drawn figures, and the earlier reviews' sma
   shade (rings like wood grain): both fixed. Canvas only: world-1 the same (ee9fa694). Sheet `docs/tower/roads/sea-roads-before-after.jpg`
   (`pipeline/tools/climb-roads.js` on floors 1, 4, 7). Next if the user nods: the Wood's trails (dirt, darker, no puddles in a dry
   wood?), a paved version for the Sands and the War (worn slabs, missing stones, sand or mud in the joints), the Deep's tracks.
+  Then all four (roadPaint.ts): the Wood's trails `paintDirtRoads` (half 1.5, damp: puddles); `paintPavedRoads` for the Sands (flags in
+  two lanes on trodden sand, a drift now and then: a first try blew sand over a third of the road and smeared the flags, and its dark
+  edge made a brown sausage of it) and the War (old slabs in churned earth, ruts, patches gone, grass in the gaps); `paintMineTracks`
+  for the Deep (ballast with grit, sleepers one by one, rust). Same course and width. Known: where two Sands roads cross, their flags
+  overlap untidily. Fights world-1..5 and tower-horde the same prints. Sheet `docs/tower/roads/chapters-roads-before-after.jpg`.
 
 ## The Climb's floors: what faces wrong, set right, and every chapter's props in more detail (2026-11-19/20), pushed (14dc4a4c), NOT live
 

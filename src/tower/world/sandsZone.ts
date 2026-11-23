@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { crateLoaded, hv, tent, type Put, type Role } from './propParts';
-import { along, roadNet } from './roads';
+import { roadNet } from './roads';
 import { paintPlaza, type PlazaSpec } from './plazas';
+import { paintPavedRoads } from './roadPaint';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, floorOfArena, planCamp } from './campDress';
@@ -162,28 +163,9 @@ function paint(look: SandsLook, geo: Desert, L: number, extra?: (g: CanvasRender
     // (2026-11-19, "make road more cleanly": the clean network of roads.ts. The flags are laid ALONG the curve, each turned to the road,
     // two to a row on a bed of darker sand with a clean edge; they were laid leg by leg and broke into stair-steps at every joint. Fewer
     // gone (12 % -> 5 %), on a stream of their own.)
-    const net = roadNet(look.paths), frnd = seeded(78 + look.seed);
-    g.lineJoin = 'round';
-    g.lineCap = 'round';
-    for (const [w, col] of [[4.6, 'rgba(150,118,86,0.45)'], [3.5, 'rgba(110,86,64,0.85)']] as const) {
-      g.strokeStyle = col; g.lineWidth = w * ppm;
-      for (const path of net) { g.beginPath(); path.forEach(([dx, dz], i) => (i ? g.lineTo(X(dx), Z(dz)) : g.moveTo(X(dx), Z(dz)))); g.stroke(); }
-    }
-    for (const path of net) {
-      let row = 0;
-      along(path, 1.45, (dx, dz, ux, uz) => {
-        const stag = row++ & 1 ? 0.35 : -0.35;
-        for (const k of [-0.76, 0.76]) {
-          if (frnd() < 0.05) continue; // a flag gone: sand shows through
-          g.save();
-          g.translate(X(dx - uz * k + ux * stag * 0.3), Z(dz + ux * k + uz * stag * 0.3));
-          g.rotate(Math.atan2(uz, ux));
-          g.fillStyle = rgb(ROAD, 0.88 + 0.22 * frnd());
-          g.fillRect(-0.64 * ppm, -0.66 * ppm, 1.28 * ppm, 1.32 * ppm);
-          g.restore();
-        }
-      }, 0.7);
-    }
+    // (2026-11-23, the user: "i also hate the roads", how they look: roadPaint.ts) worn, not stripes: ragged edges, a breathing width,
+    // ruts, stones gone in patches, sand blown over the flags in fans
+    paintPavedRoads(g, roadNet(look.paths), { X, Z, ppm, half: 1.75, bed: [132, 104, 78], bedEdge: [112, 88, 66], slab: ROAD, long: 1.28, wide: 1.3, lanes: [-0.74, 0.74], gone: 0.05, ruts: false, drift: [204, 172, 128], creep: null, seed: look.seed });
     // the depth's own (sandsDepth.ts): drifts in the rocks' lee, pebbles, the oasis pools, the dig's grid
     extra?.(g, X, Z, ppm);
     // The courts: square flags, a ring of turquoise tiles and two thin brass rings round the rim; the camp is packed earth.

@@ -1,5 +1,5 @@
 import { seeded } from '../../arenas/common';
-import { along } from './roads';
+import { along, offsetLine } from './roads';
 
 /**
  * The roads, painted as roads people and carts have worn (2026-11-23, the user: "i also hate the roads", then: how they look). They
@@ -108,4 +108,133 @@ export function paintDirtRoads(g: CanvasRenderingContext2D, net: Pt[][], o: Dirt
     g.fillStyle = rgba(o.grass, 0.55 + rnd() * 0.35, 0.8 + rnd() * 0.35);
     g.beginPath(); g.ellipse(X(x - uz * side), Z(z + ux * side), (0.1 + rnd() * 0.16) * ppm, (0.06 + rnd() * 0.1) * ppm, rnd() * 3, 0, Math.PI * 2); g.fill();
   });
+}
+
+/**
+ * A paved road, worn (the Sands' flagstones, the War's old slabs): its bed laid in dabs with a ragged edge as a dirt road's; on it the
+ * slabs in lanes along the curve, each turned to the road, a joint of the bed's colour round each; in patches several gone together
+ * (the bed showing), some cracked, the outer lanes' ones smaller and astray; soft ruts worn across them where carts go; sand blown over
+ * it in fans, or grass in its gaps and over its edges.
+ */
+export interface PavedRoadSpec {
+  X: (dx: number) => number;
+  Z: (dz: number) => number;
+  ppm: number;
+  /** The bed's half width (m). */
+  half: number;
+  bed: RGB;
+  bedEdge: RGB;
+  slab: RGB;
+  /** A slab's length along the road and its width across (m), and the lanes' offsets from the middle. */
+  long: number;
+  wide: number;
+  lanes: number[];
+  /** Slabs gone on the whole (0 to 1). */
+  gone: number;
+  ruts: boolean;
+  /** Sand blown over it (null: none). */
+  drift: RGB | null;
+  /** Grass in its gaps and over its edges (null: none). */
+  creep: RGB | null;
+  seed: number;
+}
+
+export function paintPavedRoads(g: CanvasRenderingContext2D, net: Pt[][], o: PavedRoadSpec) {
+  const { X, Z, ppm } = o, rnd = seeded(7900 + o.seed);
+  const waves = net.map(() => [0, 1, 2, 3, 4, 5].map(() => rnd() * 6.28));
+  const wave = (k: number, s: number, j: number, f: number) => 0.6 * Math.sin(s * f + waves[k][j]) + 0.4 * Math.sin(s * f * 2.7 + waves[k][j + 1]);
+  const halfAt = (k: number, s: number) => o.half * (1 + 0.1 * wave(k, s, 0, 0.11));
+  const dot = (x: number, z: number, r: number, fill: string) => { g.fillStyle = fill; g.beginPath(); g.arc(X(x), Z(z), r * ppm, 0, Math.PI * 2); g.fill(); };
+  const each = (step: number, fn: (k: number, x: number, z: number, ux: number, uz: number, s: number) => void) => net.forEach((p, k) => along(p, step, (x, z, ux, uz, s) => fn(k, x, z, ux, uz, s)));
+  const soft = (px: number, pz: number, r: number, c: RGB, a: number) => {
+    const gr = g.createRadialGradient(px, pz, 0, px, pz, r);
+    gr.addColorStop(0, rgba(c, a)); gr.addColorStop(1, rgba(c, 0));
+    g.fillStyle = gr; g.fillRect(px - r, pz - r, r * 2, r * 2);
+  };
+
+  // the bed: a soft verge, a ragged darker edge, the bed itself
+  each(0.8, (k, x, z, _ux, _uz, s) => soft(X(x), Z(z), (halfAt(k, s) + 1) * ppm, o.bedEdge, 0.08));
+  each(0.32, (k, x, z, ux, uz, s) => { const off = (rnd() - 0.5) * 0.5; dot(x - uz * off, z + ux * off, halfAt(k, s) + 0.15 + rnd() * 0.2, rgba(o.bedEdge, 0.5, 0.92 + rnd() * 0.16)); });
+  each(0.3, (k, x, z, ux, uz, s) => { const off = (rnd() - 0.5) * 0.3; dot(x - uz * off, z + ux * off, halfAt(k, s) - 0.1 - rnd() * 0.15, rgba(o.bed, 1, 0.96 + 0.05 * wave(k, s, 2, 0.12))); });
+
+  // the slabs
+  const outer = Math.max(...o.lanes.map(Math.abs));
+  net.forEach((p, k) => {
+    let row = 0;
+    along(p, o.long * 1.08, (x, z, ux, uz, s) => {
+      const stag = (row++ & 1 ? 0.5 : 0) * o.long * 0.5, patch = wave(k, s, 3, 0.09);
+      for (const lane of o.lanes) {
+        const edge = Math.abs(lane) >= outer - 1e-6;
+        if (rnd() < o.gone + 0.35 * Math.max(0, -patch - 0.35) + (edge ? 0.06 : 0)) continue; // gone: alone, or several together in a worn patch
+        const sc = edge ? 0.82 + rnd() * 0.15 : 0.95 + rnd() * 0.05, jl = (rnd() - 0.5) * (edge ? 0.16 : 0.06);
+        g.save();
+        g.translate(X(x - uz * (lane + jl) + ux * stag), Z(z + ux * (lane + jl) + uz * stag));
+        g.rotate(Math.atan2(uz, ux) + (rnd() - 0.5) * (edge ? 0.14 : 0.05));
+        const L = o.long * sc * ppm, Wd = o.wide * sc * ppm, rr = Math.min(L, Wd) * 0.16;
+        g.fillStyle = rgba(o.bedEdge, 0.75);
+        g.beginPath(); g.roundRect(-L / 2 - 0.04 * ppm, -Wd / 2 - 0.04 * ppm, L + 0.08 * ppm, Wd + 0.08 * ppm, rr); g.fill();
+        g.fillStyle = rgba(o.slab, 1, 0.86 + 0.06 * wave(k, s, 2, 0.2) + rnd() * 0.14);
+        g.beginPath(); g.roundRect(-L / 2 + 0.03 * ppm, -Wd / 2 + 0.03 * ppm, L - 0.06 * ppm, Wd - 0.06 * ppm, rr); g.fill();
+        if (rnd() < 0.08) { // a crack across it
+          g.strokeStyle = rgba(o.bedEdge, 0.7); g.lineWidth = 0.035 * ppm;
+          g.beginPath(); g.moveTo((rnd() - 0.5) * L * 0.5, -Wd / 2); g.lineTo((rnd() - 0.5) * L * 0.6, 0); g.lineTo((rnd() - 0.5) * L * 0.5, Wd / 2); g.stroke();
+        }
+        g.restore();
+      }
+    }, o.long * 0.5);
+  });
+
+  // the carts' ruts, worn soft into the stone
+  if (o.ruts) each(0.2, (k, x, z, ux, uz, s) => {
+    const deep = wave(k, s, 4, 0.23);
+    if (deep > -0.1) for (const side of [-1, 1]) { const w = side * 0.66; dot(x - uz * w, z + ux * w, 0.24, rgba(o.bedEdge, 0.1 + 0.12 * deep)); }
+  });
+  // sand blown across it in fans
+  const drift = o.drift;
+  if (drift) each(1.2, (k, x, z, ux, uz, s) => {
+    // (a first try blew sand over a third of the road and smeared the flags: now a drift every ten metres or so, where the wind piles it)
+    if (rnd() > 0.04 + 0.22 * Math.max(0, wave(k, s, 5, 0.07) - 0.3)) return;
+    const off = (rnd() < 0.5 ? -1 : 1) * halfAt(k, s) * (0.5 + rnd() * 0.5), r = (0.5 + rnd() * 0.9) * ppm;
+    g.save(); g.translate(X(x - uz * off), Z(z + ux * off)); g.rotate(rnd() * 3); g.scale(1.8, 0.8);
+    soft(0, 0, r, drift, 0.5); g.restore();
+  });
+  // grass in the gaps and over the edges
+  const creep = o.creep;
+  if (creep) each(0.22, (k, x, z, ux, uz, s) => {
+    if (rnd() < 0.3) return;
+    const inner = rnd() < 0.25, side = inner ? (rnd() - 0.5) * 2 * halfAt(k, s) : (rnd() < 0.5 ? -1 : 1) * (halfAt(k, s) + (rnd() - 0.6) * 0.45);
+    g.fillStyle = rgba(creep, (inner ? 0.35 : 0.55) + rnd() * 0.3, 0.8 + rnd() * 0.35);
+    g.beginPath(); g.ellipse(X(x - uz * side), Z(z + ux * side), (0.08 + rnd() * (inner ? 0.08 : 0.16)) * ppm, (0.05 + rnd() * 0.09) * ppm, rnd() * 3, 0, Math.PI * 2); g.fill();
+  });
+}
+
+/**
+ * The Deep's mine tracks, worn: a ballast bed with a ragged edge and grit in it, the sleepers laid one by one (a little askew, a few
+ * split or gone), two iron rails along the curve with rust on them here and there.
+ */
+export function paintMineTracks(g: CanvasRenderingContext2D, net: Pt[][], o: { X: (dx: number) => number; Z: (dz: number) => number; ppm: number; seed: number }) {
+  const { X, Z, ppm } = o, rnd = seeded(8100 + o.seed);
+  const dot = (x: number, z: number, r: number, fill: string) => { g.fillStyle = fill; g.beginPath(); g.arc(X(x), Z(z), r * ppm, 0, Math.PI * 2); g.fill(); };
+  const each = (step: number, fn: (x: number, z: number, ux: number, uz: number, s: number) => void, start = 0) => net.forEach((p) => along(p, step, fn, start));
+  const BED: RGB = [52, 52, 72], EDGE: RGB = [16, 16, 24], WOOD: RGB = [76, 52, 36], IRON: RGB = [106, 108, 124], SHINE: RGB = [154, 156, 172], RUST: RGB = [112, 66, 38];
+  each(0.8, (x, z) => { const r = 2.6 * ppm, px = X(x), pz = Z(z), gr = g.createRadialGradient(px, pz, 0, px, pz, r); gr.addColorStop(0, rgba(EDGE, 0.4)); gr.addColorStop(1, rgba(EDGE, 0)); g.fillStyle = gr; g.fillRect(px - r, pz - r, r * 2, r * 2); });
+  each(0.3, (x, z, ux, uz) => { const off = (rnd() - 0.5) * 0.4; dot(x - uz * off, z + ux * off, 1.55 + rnd() * 0.2, rgba(EDGE, 0.6)); });
+  each(0.3, (x, z, ux, uz, s) => { const off = (rnd() - 0.5) * 0.25; dot(x - uz * off, z + ux * off, 1.38 - rnd() * 0.12, rgba(BED, 1, 0.94 + 0.06 * Math.sin(s * 0.13))); });
+  each(0.25, (x, z, ux, uz) => { if (rnd() < 0.5) return; const off = (rnd() - 0.5) * 2.6; dot(x - uz * off, z + ux * off, 0.03 + rnd() * 0.05, rnd() < 0.5 ? rgba(BED, 0.9, 1.35) : rgba(EDGE, 0.7)); });
+  // the sleepers, one by one
+  each(0.92, (x, z, ux, uz) => {
+    if (rnd() < 0.05) return;
+    const len = rnd() < 0.08 ? 1.0 + rnd() * 0.6 : 2.2, sh = (rnd() - 0.5) * 0.12 + (len < 2 ? (rnd() - 0.5) * 0.6 : 0);
+    g.save(); g.translate(X(x - uz * sh), Z(z + ux * sh)); g.rotate(Math.atan2(uz, ux) + (rnd() - 0.5) * 0.12);
+    g.fillStyle = rgba(EDGE, 0.7); g.fillRect(-0.15 * ppm, -len / 2 * ppm - 0.03 * ppm, 0.3 * ppm, (len + 0.06) * ppm);
+    g.fillStyle = rgba(WOOD, 1, 0.8 + rnd() * 0.35); g.fillRect(-0.12 * ppm, -len / 2 * ppm, 0.24 * ppm, len * ppm);
+    g.restore();
+  }, 0.4);
+  // the rails, and rust on them in places
+  g.lineCap = g.lineJoin = 'round';
+  for (const p of net) for (const [off, col] of [[0.55, IRON], [0.2, SHINE]] as const) for (const s of [-off, off]) {
+    g.strokeStyle = rgba(col, 1); g.lineWidth = 0.08 * ppm;
+    g.beginPath(); offsetLine(p, s).forEach(([dx, dz], i) => (i ? g.lineTo(X(dx), Z(dz)) : g.moveTo(X(dx), Z(dz)))); g.stroke();
+  }
+  each(0.6, (x, z, ux, uz) => { if (rnd() < 0.8) return; for (const s of [-0.55, 0.55]) if (rnd() < 0.6) { const w = s + (rnd() - 0.5) * 0.06; dot(x - uz * w, z + ux * w, 0.05 + rnd() * 0.05, rgba(RUST, 0.6)); } });
 }

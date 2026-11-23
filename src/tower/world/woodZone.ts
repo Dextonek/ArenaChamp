@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { campFire, crateLoaded, hut, hv, menhir, stump, tent, type Put, type Role } from './propParts';
-import { along, roadNet } from './roads';
+import { roadNet } from './roads';
 import { paintPlaza, type PlazaSpec } from './plazas';
+import { paintDirtRoads } from './roadPaint';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, floorOfArena, planCamp } from './campDress';
@@ -144,17 +145,9 @@ function paint(look: WoodLook, land: Land, L: number, extra?: (g: CanvasRenderin
     const rgba = (c3: RGB, a: number) => `rgba(${c3[0]},${c3[1]},${c3[2]},${a})`;
     // (2026-11-19, "make road more cleanly": the clean network of roads.ts, round bends and no trail doubled beside another; each layer
     // over all trails at once, so a junction is one piece of ground; the pebbles only at the edges, on a stream of their own.)
-    const net = roadNet(look.paths), prnd = seeded(58 + (look.seed ?? 0));
-    for (const [w, col, a] of [[4.4, DIRT_EDGE, 0.3], [3.6, DIRT_EDGE, 0.6], [3, DIRT, 0.9], [1.4, DIRT_MID, 0.5]] as [number, RGB, number][]) {
-      g.strokeStyle = rgba(col, a); g.lineWidth = w * ppm;
-      for (const path of net) { g.beginPath(); path.forEach(([dx, dz], i) => (i ? g.lineTo(X(dx), Z(dz)) : g.moveTo(X(dx), Z(dz)))); g.stroke(); }
-    }
-    for (const path of net) along(path, 1, (dx, dz, ux, uz) => {
-      if (prnd() < 0.5) return;
-      const side = (prnd() < 0.5 ? -1 : 1) * (1.2 + prnd() * 0.4);
-      g.fillStyle = prnd() < 0.5 ? 'rgba(150,126,92,0.65)' : 'rgba(70,56,40,0.55)';
-      g.beginPath(); g.arc(X(dx - uz * side), Z(dz + ux * side), (0.06 + prnd() * 0.07) * ppm, 0, Math.PI * 2); g.fill();
-    });
+    // (2026-11-23, the user: "i also hate the roads", how they look: roadPaint.ts) worn, not stripes: ragged edges, a breathing width,
+    // ruts, stones gone in patches, puddles in the ruts and moss over the edges
+    paintDirtRoads(g, roadNet(look.paths), { X, Z, ppm, half: 1.5, dirt: DIRT, edge: DIRT_EDGE, mid: DIRT_MID, grass: [66, 86, 44], water: [70, 88, 84], seed: look.seed ?? 0 });
     // the depth's own (woodDepth.ts): fallen leaves, flower specks, the brooks
     extra?.(g, X, Z, ppm);
     // each place's ground

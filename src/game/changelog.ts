@@ -136,8 +136,8 @@ export const CHANGELOG: Release[] = [
       },
       {
         tag: 'Tower',
-        title: 'The Sea’s roads worn by carts and feet',
-        text: 'The Sea’s roads were clean brown stripes of one width, like lines on a map. Now they are worn cart roads: their width changes as they go and their edges are ragged, two wheel ruts run along them with grass on the crown between, puddles stand in the ruts, flat stones show through the dirt and the grass creeps over the sides.',
+        title: 'The Climb’s roads worn by carts and feet',
+        text: 'The Climb’s roads were clean stripes of one width, like lines on a map. Now they are worn: the Sea’s and the Wood’s are cart roads whose width changes as they go, with ragged edges, two wheel ruts and grass on the crown between, puddles in the ruts and grass creeping over the sides; the Sands’ flagstones lie on trodden sand with drifts blown over their edges and a slab gone here and there; the War’s old slabs sit in churned earth, worn by ruts, whole patches of them gone and grass in the gaps; and the Deep’s tracks run on a gritty ballast bed, their sleepers laid one by one, a few askew or split, rust on the rails.',
       },
     ],
   },

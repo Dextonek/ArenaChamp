@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { barrel, cot, crateLoaded, hv, tent, type Put, type Role } from './propParts';
-import { along, offsetLine, roadNet } from './roads';
+import { roadNet } from './roads';
 import { paintPlaza, type PlazaSpec } from './plazas';
+import { paintPavedRoads } from './roadPaint';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, planCamp } from './campDress';
 import { Glows } from '../../arenas/real';
@@ -185,27 +186,9 @@ function paint(look: WarLook, geo: Battlefield, L: number) {
     // (2026-11-19, "make road more cleanly": the clean network of roads.ts. The slabs are laid ALONG the curve, each turned to the road,
     // and the ruts follow it as two lines; leg by leg they broke into stair-steps at every joint. A slab gone now and then (14 % -> 7 %),
     // on a stream of their own.)
-    const net = roadNet(look.paths), srnd = seeded(91 + (look.seed ?? 0));
-    const trace = (pts: [number, number][]) => { g.beginPath(); pts.forEach(([dx, dz], i) => (i ? g.lineTo(X(dx), Z(dz)) : g.moveTo(X(dx), Z(dz)))); };
-    g.strokeStyle = rgb(EARTH, 0.82, 0.8); g.lineWidth = 4.6 * ppm;
-    for (const path of net) { trace(path); g.stroke(); }
-    g.strokeStyle = 'rgba(46,40,36,0.45)'; g.lineWidth = 0.16 * ppm;
-    for (const path of net) for (const off of [-1.67, 1.67]) { trace(offsetLine(path, off)); g.stroke(); }
-    for (const path of net) {
-      let row = 0;
-      along(path, 1.28, (dx, dz, ux, uz) => {
-        const stag = row++ & 1 ? 0.3 : 0;
-        for (const k of [-0.68, 0.68]) {
-          if (srnd() < 0.07) continue;
-          g.save();
-          g.translate(X(dx - uz * k + ux * stag), Z(dz + ux * k + uz * stag));
-          g.rotate(Math.atan2(uz, ux));
-          g.fillStyle = rgb(SLAB, 0.86 + 0.2 * srnd());
-          g.fillRect(-0.57 * ppm, -0.61 * ppm, 1.14 * ppm, 1.22 * ppm);
-          g.restore();
-        }
-      }, 0.65);
-    }
+    // (2026-11-23, the user: "i also hate the roads", how they look: roadPaint.ts) worn, not stripes: ragged edges, a breathing width,
+    // ruts, stones gone in patches, grass in the gaps
+    paintPavedRoads(g, roadNet(look.paths), { X, Z, ppm, half: 2.2, bed: [Math.round(EARTH[0] * 0.82), Math.round(EARTH[1] * 0.82), Math.round(EARTH[2] * 0.82)], bedEdge: MUD, slab: SLAB, long: 1.14, wide: 1.2, lanes: [-0.66, 0.66], gone: 0.07, ruts: true, drift: null, creep: GRASS, seed: look.seed ?? 0 });
     // The places: paved rounds with a brass ring at the ridges, works, hill, siege and keep; trodden earth at the camp; ash at the farm.
     // (2026-11-23, "The places' ground": plazas.ts) each kind its own paving, its edge breaking up; no ring round it
     const plaza = (p: { x: number; z: number }, r: number, pattern: PlazaSpec['pattern'], shape: PlazaSpec['shape'], size: number, more: Partial<PlazaSpec> = {}) =>

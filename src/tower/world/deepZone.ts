@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { campFire, column, crateLoaded, hut, hv, type Put, type Role } from './propParts';
 import { roadNet } from './roads';
 import { paintPlaza, type PlazaSpec } from './plazas';
+import { paintMineTracks } from './roadPaint';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { drawCamp, floorOfArena, planCamp } from './campDress';
@@ -210,36 +211,10 @@ function paint(look: DeepLook, cave: Cave, L: number) {
         case 'well': plaza(p, p.r - 1, 'rings', 'round', 1.0, { foot: 1.6 }); break;
       }
     }
-    // the mine's track along each path: a dark bed, timber sleepers across, two iron rails
-    g.lineCap = g.lineJoin = 'round';
-    // (2026-11-19, "make road more cleanly": the clean network of roads.ts: the tracks bend round, and no track runs doubled beside another.)
-    for (const path of roadNet(look.paths)) {
-      const trace = () => {
-        g.beginPath();
-        path.forEach(([dx, dz], i) => (i ? g.lineTo(X(dx), Z(dz)) : g.moveTo(X(dx), Z(dz))));
-      };
-      for (const [w, col] of [[3.8, 'rgba(10,10,16,0.55)'], [3.0, '#34344a'], [2.2, 'rgb(76,52,36)']] as const) {
-        g.strokeStyle = col;
-        g.lineWidth = w * ppm;
-        if (w === 2.2) g.setLineDash([0.22 * ppm, 0.7 * ppm]);
-        trace();
-        g.stroke();
-        g.setLineDash([]);
-      }
-      for (const [off, col] of [[0.55, '#6a6c7c'], [0.2, '#9a9cac']] as const) {
-        g.strokeStyle = col;
-        g.lineWidth = 0.08 * ppm;
-        for (const s of [-off, off]) {
-          g.beginPath();
-          path.forEach(([dx, dz], i) => {
-            const j = Math.min(path.length - 1, i + 1), k = Math.max(0, i - 1), nx = -(path[j][1] - path[k][1]), nz = path[j][0] - path[k][0], nl = Math.hypot(nx, nz) || 1;
-            const x = X(dx + (nx / nl) * s), z = Z(dz + (nz / nl) * s);
-            if (i) g.lineTo(x, z); else g.moveTo(x, z);
-          });
-          g.stroke();
-        }
-      }
-    }
+    // the mine's track along each path: a ballast bed, timber sleepers across, two iron rails
+    // (2026-11-23, the user: "i also hate the roads", how they look: roadPaint.ts) worn, not stripes: ragged edges, a breathing width,
+    // ruts, stones gone in patches, the sleepers one by one, a few askew or split, rust on the rails
+    paintMineTracks(g, roadNet(look.paths), { X, Z, ppm, seed: look.seed });
     // the turntable where the tracks meet
     if (look.middle) {
       const dx = look.middle.x - RING.x, dz = look.middle.z - RING.z;
