@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RING, seeded } from '../arenas/common';
 import { seedNumber } from '../arenas/hazards/base';
+import { arenaById } from '../arenas';
 import { TOWER_DOORS, TOWER_R, TOWER_STAIRS, TOWER_START, gauntletWay, towerCover, towerHeight, towerRoom } from '../arenas/tower';
 import { MAX_UNITS, type Summon } from '../effects/summon';
 import { HERO_BODIES, type HeroKey, type HeroKit, type HeroSpell } from '../heroes';
@@ -130,7 +131,7 @@ export function buildFloor(plan: FloorPlan, env: FloorEnv): Floor {
   const { n, kind } = plan, arena = env.api.arena;
   const num = floorNumbers(n, plan.twist === 'restless');
   const seed = seedNumber(plan.seed);
-  const place = towerRoom(kind, n, towerCover(kind, seed), plan.label);
+  const place = towerRoom(kind, n, towerCover(kind, seed), plan.label, plan.theme ? { chapter: plan.theme.chapter, stage: plan.theme.arena ? arenaById(plan.theme.arena)?.stage : undefined } : undefined);
   const start = { ...TOWER_START };
   const starts = (boss: { x: number; z: number }): BossDef['starts'] => ({ boss, heroes: [start, start, start] });
   // The link is made last (it needs the def), and everything below only calls it once the floor is on.

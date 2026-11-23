@@ -51,11 +51,11 @@ export function startPiece(api: GameApi, kind: PieceKind, input: PieceIn, done: 
       startGate(run, def.gate, floor);
       break;
     case 'trial':
-      startTrial(run, def.trial, floor, seedN);
+      startTrial(run, def.trial, floor, seedN, def.gate.arena);
       break;
     case 'rival':
       if (!rival) throw new Error(`floor ${floor} has no rival duel: the zone runs its race`);
-      startRival(run, rival, floor, seedN);
+      startRival(run, rival, floor, seedN, def.gate.arena);
       break;
   }
   return run;

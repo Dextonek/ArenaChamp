@@ -1,5 +1,6 @@
 import { seeded } from '../arenas/common';
 import { seedNumber } from '../arenas/hazards/base';
+import type { RoomTheme } from '../arenas/tower';
 
 /**
  * The week's Tower (pipeline/designs/tower.md): the same floors for everyone, a new Tower every Monday. Everything here comes
@@ -47,6 +48,9 @@ export interface FloorPlan {
   /** The number written in the room, when it is not `n`: a Climb floor's trial or duel is built at the weekly height it was tuned at
    * (`n`) and shows the Climb's own floor. */
   label?: number;
+  /** A Climb floor's trial or duel: the room in the floor's chapter, lit as `arena` (the arena its gate is fought in). The weekly
+   * Tower's own floors have none (its room as it was). (2026-11-23) */
+  theme?: { chapter: RoomTheme; arena?: string };
 }
 
 /** The ISO week of a moment, in UTC: "2026-W46", and when the next one begins. */

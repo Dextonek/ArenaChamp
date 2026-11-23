@@ -1,4 +1,5 @@
 import { CPU_BALANCE, cpuLevel } from '../../../cpuLevels';
+import { roomThemeOf } from '../../../arenas/tower';
 import { setSunlit } from '../../hooks';
 import { buildFloor } from '../../floors';
 import { KIND_NAME, type FloorPlan } from '../../week';
@@ -82,11 +83,12 @@ function weekly(run: PieceRun, plan: FloorPlan, title: string) {
 }
 
 /** The trial room: one room of the weekly Tower by kind. `seedN` is the number its seed is made from (`PiecesDef.tunedAs`, else the floor). */
-export function startTrial(run: PieceRun, t: TrialDef, floor: number, seedN = floor) {
-  weekly(run, planOf(t.height, t.kind, `world-trial-${seedN}`, { label: floor, ...(t.twist ? { twist: t.twist } : {}) }), `Trial of floor ${floor}`);
+export function startTrial(run: PieceRun, t: TrialDef, floor: number, seedN = floor, arena?: string) {
+  // (2026-11-23) in the floor's chapter, lit as its gate's arena
+  weekly(run, planOf(t.height, t.kind, `world-trial-${seedN}`, { label: floor, theme: { chapter: roomThemeOf(floor), arena }, ...(t.twist ? { twist: t.twist } : {}) }), `Trial of floor ${floor}`);
 }
 
 /** The rival's duel: the echo of the rival's hero with its twist, where boons act. `seedN` as for the trial. */
-export function startRival(run: PieceRun, r: RivalDef, floor: number, seedN = floor) {
-  weekly(run, planOf(r.height ?? 2 * seedN, 'duel', `world-rival-${seedN}`, { foe: r.hero, duel: r.twist, label: floor }), r.line);
+export function startRival(run: PieceRun, r: RivalDef, floor: number, seedN = floor, arena?: string) {
+  weekly(run, planOf(r.height ?? 2 * seedN, 'duel', `world-rival-${seedN}`, { foe: r.hero, duel: r.twist, label: floor, theme: { chapter: roomThemeOf(floor), arena } }), r.line);
 }

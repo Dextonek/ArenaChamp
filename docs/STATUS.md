@@ -16,7 +16,15 @@ their goal box (pieces/hud.ts: 30 % down, a phone's 60 %), the gate's title is "
 desktop's person card above the spell bar (hud.ts, 118 px), a phone's floor banner at 63 % (it lay on the floor's panel). The page
 `docs/tower/touch/next.html` lists what could come next: the trial's and the rival's rooms the same dark room on every floor (the
 ruler's and the gate's are in their chapter's look), every camp of a chapter the same layout, places on the same round paved disc,
-the War's red soldiers still the old drawn figures, and the earlier reviews' small open items. **Waiting on the user:** which first.
+the War's red soldiers still the old drawn figures, and the earlier reviews' small open items. The user picked the rooms first.
+- **Done (2026-11-23): the trial's and the rival's rooms in their chapter** (`src/arenas/tower.ts`: `RoomTheme`, `THEMES`, `dressRoom`;
+  `FloorPlan.theme` in week.ts; floors.ts passes the gate arena's stage; pieces/duels.ts and index.ts give the floor's chapter and its
+  gate's arena). The same room (walls, doors, stairs, pillars where they were): the chapter's stone, floor and lanterns, its light, soft
+  marks on the floor's outer ring, and its things on the ledge (two in three on the south side the camera sees) and the walls: the Sea's
+  barrels, rope and nets, the Wood's roots, moss, ferns and caps, the Sands' drifts, jars and turquoise band, the Deep's crystals and pit
+  timbers, the War's banners, shields and spear racks. The weekly Tower's own rooms as they were (tower-horde: same fight). The route bot
+  through floors 14 and 34 cleared both, every checkpoint (trial and rival too), no error. Sheet `docs/tower/touch/rooms-before-after.jpg`.
+  Next on the page: varied camps, the places' ground, the War's red soldiers.
 
 ## The Climb's floors: what faces wrong, set right, and every chapter's props in more detail (2026-11-19/20), pushed (14dc4a4c), NOT live
 

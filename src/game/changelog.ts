@@ -119,6 +119,11 @@ export const CHANGELOG: Release[] = [
         title: 'Clearer titles in the Climb’s rooms and on phones',
         text: 'The titles that open a room behind a door no longer cover the box that says what the room asks: on a phone they sit between your hero and your thumbs. The gate’s title is now simply “The gate”, its rule under it (it ran to four lines on a phone). A person’s card sits above the spell bar on a computer, and a place’s name on a phone no longer lies across the floor’s panel.',
       },
+      {
+        tag: 'Tower',
+        title: 'The Climb’s trials and rival duels in their floor’s land',
+        text: 'Behind a Climb floor’s trial and rival doors was the same dark tower room on every floor. Now the room is built in its chapter, with the same walls, doors and stairs: blue-grey stone with barrels and coiled rope by the Sea, mossy stone with roots and ferns in the Wood, sandstone with drifts, jars and a band of turquoise tiles in the Sands, violet stone with crystals and pit timbers in the Deep, and grey stone hung with both armies’ banners in the War, each in its chapter’s light.',
+      },
     ],
   },
   {
