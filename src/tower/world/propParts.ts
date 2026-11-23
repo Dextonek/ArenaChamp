@@ -185,3 +185,100 @@ export function cot(P: Put, r: number) {
   P('accent', box(L * 0.55, 0.06, W - 0.06).translate(-L * 0.18, 0.44, 0));
   P('cloth', ico(0.3, 0.1, 0.22).translate(L / 2 - 0.35, 0.5, 0));
 }
+
+// --- camp scenes (2026-11-23, the user: "Varied camps", the Climb's 50 floors): small things a camp has, round (0, 0), front +z -------
+
+/** A handcart: its bed, sideboards, two wheels on an axle, the shafts resting on the ground, sacks in it. */
+export function handcart(P: Put, v: number) {
+  P('plank', box(1.3, 0.12, 1.8).translate(0, 0.55, 0));
+  for (const s of [-1, 1]) P('wood', box(0.06, 0.35, 1.8).translate(s * 0.64, 0.62, 0));
+  for (const s of [-1, 1]) P('wood', box(1.3, 0.35, 0.06).translate(0, 0.62, s * 0.88));
+  for (const s of [-1, 1]) { P('dark', new THREE.TorusGeometry(0.42, 0.06, 5, 12).rotateY(Math.PI / 2).translate(s * 0.74, 0.43, -0.1)); P('dark', cyl(0.05, 0.05, 0.12, 6).rotateZ(Math.PI / 2).translate(s * 0.74, 0.43, -0.1)); }
+  P('dark', new THREE.CylinderGeometry(0.04, 0.04, 1.5, 5).rotateZ(Math.PI / 2).translate(0, 0.43, -0.1));
+  for (const s of [-1, 1]) P('wood', new THREE.BoxGeometry(0.07, 0.07, 1.6).rotateX(-0.32).translate(s * 0.5, 0.32, 1.55));
+  for (let k = 0; k < (v < 0.5 ? 2 : 3); k++) P('cloth', ico(0.32, 0.22, 0.28).translate((k - 1) * 0.36, 0.86, (k % 2) * 0.3 - 0.2));
+}
+
+/** A washing line between two poles, three cloths on it. */
+export function washingLine(P: Put, v: number) {
+  for (const s of [-1, 1]) P('dark', cyl(0.05, 0.06, 1.9, 5).translate(s * 1.6, 0, 0));
+  P('rope', new THREE.CylinderGeometry(0.012, 0.012, 3.2, 3).rotateZ(Math.PI / 2).translate(0, 1.8, 0));
+  const roles: Role[] = ['cloth', 'accent', 'accent2'];
+  for (let k = 0; k < 3; k++) P(roles[(k + Math.floor(v * 3)) % 3], new THREE.BoxGeometry(0.6, 0.7 + (k % 2) * 0.25, 0.02).translate((k - 1) * 0.95, 1.8 - (0.35 + (k % 2) * 0.12), 0));
+}
+
+/** A woodpile between stakes, and a chopping block with the axe in it. */
+export function woodpile(P: Put) {
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 5 - row; i++) P(i % 2 ? 'plank' : 'wood', new THREE.CylinderGeometry(0.13, 0.13, 1.0, 7).rotateX(Math.PI / 2).translate((i - (4 - row) / 2) * 0.27, 0.13 + row * 0.23, 0));
+  for (const s of [-1, 1]) P('dark', box(0.07, 0.95, 0.07).translate(s * 0.78, 0, 0));
+  P('wood', cyl(0.28, 0.3, 0.45, 9).translate(0.4, 0, 1.0));
+  // the axe bitten into the block's top, its haft leaning off it
+  P('metal', box(0.04, 0.16, 0.22).translate(0.45, 0.36, 1.0));
+  P('dark', box(0.05, 0.6, 0.05).rotateZ(0.5).translate(0.5, 0.42, 1.0));
+}
+
+/** A drying rack: an A-frame each end, two poles across, the catch or the hides hanging. */
+export function dryingRack(P: Put, hides: boolean) {
+  for (const s of [-1, 1]) for (const t of [-1, 1]) P('dark', new THREE.CylinderGeometry(0.04, 0.04, 1.8, 4).translate(0, 0.9, 0).rotateZ(t * 0.32).translate(s * 1.3 + t * 0.28, 0, 0));
+  for (const y of [1.55, 1.15]) P('wood', new THREE.CylinderGeometry(0.035, 0.035, 2.7, 4).rotateZ(Math.PI / 2).translate(0, y, 0));
+  for (let k = 0; k < 6; k++) {
+    const x = -1.0 + k * 0.4, y = k % 2 ? 1.15 : 1.55;
+    if (hides) P(k % 2 ? 'cloth' : 'accent2', new THREE.BoxGeometry(0.34, 0.5, 0.02).translate(x, y - 0.27, 0));
+    else P('catch', ico(0.05, 0.22, 0.03).translate(x, y - 0.22, 0));
+  }
+}
+
+/** A trestle table with jars and a bowl on it, a bench beside it. */
+export function campTable(P: Put) {
+  for (const s of [-1, 1]) for (const t of [-1, 1]) P('dark', box(0.08, 0.7, 0.08).translate(s * 0.75, 0, t * 0.32));
+  P('plank', box(1.7, 0.07, 0.8).translate(0, 0.7, 0));
+  P('clay', new THREE.SphereGeometry(0.12, 8, 6).scale(1, 1.3, 1).translate(-0.4, 0.92, 0.05));
+  P('clay', cyl(0.04, 0.05, 0.08, 6).translate(-0.4, 1.06, 0.05));
+  P('wood', new THREE.SphereGeometry(0.16, 8, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0.3, 0.92, -0.05));
+  P('catch', ico(0.09, 0.05, 0.07).translate(0.3, 0.86, -0.05));
+  for (const s of [-1, 1]) P('dark', box(0.07, 0.42, 0.25).translate(s * 0.6, 0, 0.78));
+  P('plank', box(1.5, 0.06, 0.3).translate(0, 0.42, 0.78));
+}
+
+/** A small well: a ring of stones, the dark water, two posts and a beam, a bucket on its rope. */
+export function smallWell(P: Put) {
+  P('stone', cyl(0.75, 0.8, 0.7, 12));
+  P('dark', cyl(0.6, 0.6, 0.03, 12).translate(0, 0.68, 0));
+  for (const s of [-1, 1]) P('wood', cyl(0.06, 0.07, 1.9, 5).translate(s * 0.78, 0, 0));
+  P('wood', box(1.7, 0.1, 0.1).translate(0, 1.85, 0));
+  P('rope', cyl(0.012, 0.012, 0.6, 3).translate(0.25, 1.25, 0));
+  P('wood', cyl(0.12, 0.1, 0.2, 7).translate(0.25, 1.05, 0));
+  P('gold', new THREE.TorusGeometry(0.78, 0.035, 4, 16).rotateX(Math.PI / 2).translate(0, 0.71, 0));
+}
+
+/** A lookout: four posts, a floor up 2.2 m, a rail, a ladder up its front. */
+export function lookout(P: Put) {
+  for (const s of [-1, 1]) for (const t of [-1, 1]) P('dark', cyl(0.07, 0.09, 3.0, 5).translate(s * 0.65, 0, t * 0.65));
+  P('plank', box(1.6, 0.1, 1.6).translate(0, 2.2, 0));
+  for (const t of [-1, 1]) P('wood', box(1.6, 0.07, 0.06).translate(0, 2.85, t * 0.75));
+  P('wood', box(0.06, 0.07, 1.6).translate(-0.75, 2.85, 0));
+  for (const s of [-0.22, 0.22]) P('plank', box(0.05, 2.4, 0.05).rotateX(-0.28).translate(s, 0, 1.15));
+  for (let r = 0.4; r < 2.2; r += 0.4) P('plank', box(0.5, 0.04, 0.05).translate(0, r, 1.15 - r * 0.29));
+  P('gold', box(0.14, 0.05, 0.14).translate(0.65, 3.0, 0.65));
+}
+
+/** The camp's banner: a pole on a stone foot, its cloth (`accent`), a gilt finial. */
+export function campBanner(P: Put) {
+  P('stone', cyl(0.35, 0.42, 0.35, 8));
+  P('dark', cyl(0.05, 0.06, 3.6, 6).translate(0, 0.3, 0));
+  P('wood', box(1.0, 0.06, 0.06).translate(0.45, 3.6, 0));
+  P('accent', new THREE.BoxGeometry(0.9, 1.4, 0.02).translate(0.48, 2.9, 0.02));
+  P('gold', new THREE.ConeGeometry(0.08, 0.25, 5).translate(0, 4.0, 0));
+}
+
+/** A small garden: a wattle fence round it, rows of green, a hoe leaning on it. */
+export function garden(P: Put) {
+  const w = 2.2, d = 1.6;
+  for (const [x, z, l, rot] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]] as const) {
+    P('wood', box(rot ? 0.05 : l, 0.4, rot ? l : 0.05).translate(x, 0, z));
+  }
+  for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) P('dark', box(0.08, 0.55, 0.08).translate(x, 0, z));
+  P('ash', box(w - 0.1, 0.04, d - 0.1));
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) P('accent', new THREE.ConeGeometry(0.12, 0.3, 5).translate(-0.8 + k * 0.4, 0.17, -0.45 + r * 0.45));
+  P('dark', box(0.04, 1.3, 0.04).rotateZ(0.25).translate(w / 2 + 0.15, 0.6, 0.3));
+}

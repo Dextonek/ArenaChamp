@@ -3,6 +3,7 @@ import { campFire, crateLoaded, hut, hv, menhir, stump, tent, type Put, type Rol
 import { along, roadNet } from './roads';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
+import { drawCamp, floorOfArena, planCamp } from './campDress';
 import { Glows } from '../../arenas/real';
 import type { ArenaDef, ArenaStage } from '../../arenas/types';
 import type { WoodKind, WoodLook } from './gen/wood';
@@ -318,7 +319,10 @@ function seeThrough(m: THREE.MeshStandardMaterial) {
 }
 
 /** Builds a wood zone's meshes from its look. */
-export function buildWoodZone(look: WoodLook, keep: { x: number; z: number }[] = []): { group: THREE.Group; update(dt: number, time: number): void; dispose(): void } {
+export function buildWoodZone(look: WoodLook, keep: { x: number; z: number }[] = [], n?: number): { group: THREE.Group; update(dt: number, time: number): void; dispose(): void } {
+  // (2026-11-23) the camp's own scenes, laid out first: the dressing below keeps clear of them (campDress.ts)
+  const camp = planCamp('wood', n, look, keep);
+  keep = [...keep, ...camp.foot];
   const g = new THREE.Group();
   const own: { dispose(): void }[] = [];
   const rnd = seeded(4400 + look.seed);
@@ -627,6 +631,8 @@ export function buildWoodZone(look: WoodLook, keep: { x: number; z: number }[] =
   // The scenes (scenes/wood.ts): little stories told in props, their own random stream; they keep off the depth's props and the trees.
   g.userData.woodScenes = buildWoodScenes({ look, land, kit, own, keep, ground: { map, L }, taken: [...deep.solids.map((s) => ({ x: s.x, z: s.z, r: s.r })), ...forest.at.filter((t) => land.beyond(t.x - RING.x, t.z - RING.z) > -3)], brooks: deep.brooks.map((b) => b.pts) });
   g.userData.depthMarks = deep.solids; // for the probe (pipeline/tools/scenes-probe.js)
+  drawCamp(camp, (x, z, yaw) => part(x, z, yaw));
+  g.userData.camp = camp.scenes; // for the pictures (pipeline/tools/climb-camps.js)
   // a tree standing in the woodcutter's cottage or the watchtower is left out of the drawing
   forest.drop((x, z) => deep.far.some((f) => Math.hypot(f.x - x, f.z - z) < f.r + 0.8));
   forest.build(TREE_GEOS, leaves, g);
@@ -684,6 +690,6 @@ export function buildWoodZone(look: WoodLook, keep: { x: number; z: number }[] =
  * `keep`: the floor's spots (keep.ts `floorKeep`), which the depth's props keep clear of.
  */
 export function woodGenArena(id: string, name: string, look: WoodLook, keep: { x: number; z: number }[] = []): ArenaDef {
-  return { id, name, ring: Math.ceil(Math.max(...look.rim) + 1.5), obstacles: look.pieces.map((p) => p.o), stage: STAGE, hideGround: true, build: () => buildWoodZone(look, keep) };
+  return { id, name, ring: Math.ceil(Math.max(...look.rim) + 1.5), obstacles: look.pieces.map((p) => p.o), stage: STAGE, hideGround: true, build: () => buildWoodZone(look, keep, floorOfArena(id)) };
 }
 

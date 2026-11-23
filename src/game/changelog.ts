@@ -124,6 +124,11 @@ export const CHANGELOG: Release[] = [
         title: 'The Climb’s trials and rival duels in their floor’s land',
         text: 'Behind a Climb floor’s trial and rival doors was the same dark tower room on every floor. Now the room is built in its chapter, with the same walls, doors and stairs: blue-grey stone with barrels and coiled rope by the Sea, mossy stone with roots and ferns in the Wood, sandstone with drifts, jars and a band of turquoise tiles in the Sands, violet stone with crystals and pit timbers in the Deep, and grey stone hung with both armies’ banners in the War, each in its chapter’s light.',
       },
+      {
+        tag: 'Tower',
+        title: 'Every Climb floor’s camp its own',
+        text: 'The ten camps of a chapter were the same camp: the fire, two tents and the crates in the same places. The fire and the tents stay where they are, and round them each floor now has three things of its own from its chapter: a handcart with sacks, a washing line, a woodpile with an axe in the block, a rack of drying fish or hides, a table and bench, a small well, a lookout on stilts, the camp’s banner in its army’s colour, or a little garden in the Wood. No two floors of a chapter set up camp alike.',
+      },
     ],
   },
   {

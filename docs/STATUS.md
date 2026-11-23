@@ -25,6 +25,16 @@ the War's red soldiers still the old drawn figures, and the earlier reviews' sma
   timbers, the War's banners, shields and spear racks. The weekly Tower's own rooms as they were (tower-horde: same fight). The route bot
   through floors 14 and 34 cleared both, every checkpoint (trial and rival too), no error. Sheet `docs/tower/touch/rooms-before-after.jpg`.
   Next on the page: varied camps, the places' ground, the War's red soldiers.
+- **Done (2026-11-23): every Climb floor's camp its own** (the user: "Varied camps", the 50 open-world floors). The fire, the tents,
+  crates and logs are cover and stay; round them each floor sets three scenes of its chapter, picked by the floor's number from eight
+  (`src/tower/world/campDress.ts`, builders in `propParts.ts`: handcart, washing line, woodpile with an axe in the block, drying rack of
+  fish or hides, table and bench, small well, lookout, the camp's banner, a garden in the Wood). `planCamp` lays them out first (no
+  geometry, no random draws), the spots the arriving view shows tried first, tall ones never between the camera and the way in; the
+  chapter's own dressing gets their footprints as more spots to keep clear of; `drawCamp` builds them into the chapter's kit (the War's
+  cloths in the camp's army colour). The floor's number comes from the arena's id (`floorOfArena`). `globalThis.__noCampDress = true`
+  shows the camps as they were. Checks: all 15 floors shot (`pipeline/tools/climb-camps.js`, `docs/tower/camps/`, sheet
+  `camps-before-after.jpg`), each gets three; the props probe finds nothing at them; fights world-1..5 and tower-horde the same prints;
+  draw calls and opening time the same within noise (one to three draws). Next on the page: the places' ground, the War's red soldiers.
 
 ## The Climb's floors: what faces wrong, set right, and every chapter's props in more detail (2026-11-19/20), pushed (14dc4a4c), NOT live
 

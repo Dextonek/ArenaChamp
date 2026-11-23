@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { barrel, cot, crateLoaded, hv, tent, type Put, type Role } from './propParts';
 import { along, offsetLine, roadNet } from './roads';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
+import { drawCamp, planCamp } from './campDress';
 import { Glows } from '../../arenas/real';
 import type { ArenaDef, ArenaStage } from '../../arenas/types';
 import { rimAt } from './land';
@@ -312,6 +313,9 @@ class Rain {
 
 /** Builds a War zone's meshes. */
 export function buildWarZone(look: WarLook, keep: { x: number; z: number }[] = [], floor?: number): { group: THREE.Group; update(dt: number, time: number): void; dispose(): void } {
+  // (2026-11-23) the camp's own scenes, laid out first: the dressing below keeps clear of them (campDress.ts)
+  const camp = planCamp('war', floor, look, keep);
+  keep = [...keep, ...camp.foot];
   const g = new THREE.Group();
   const own: { dispose(): void }[] = [];
   const M = materials(own);
@@ -565,6 +569,9 @@ export function buildWarZone(look: WarLook, keep: { x: number; z: number }[] = [
     else stakes(p.x, p.z, so > 0.5 ? 1.2 : 1.6 + rnd() * 0.4, outward + Math.PI / 2, y - 0.1, (wx, wz) => geo.height(wx - RING.x, wz - RING.z));
   }
   // The siege line goes on past the outline's ends a little, into the bank (its pieces end 4 m past the outline).
+  // the camp's cloths (its banner, the washing) in its army's colour, cream beside it
+  drawCamp(camp, (x, z, yaw) => part(x, z, yaw, { accent: sideCloth(x), accent2: M.cream }));
+  g.userData.camp = camp.scenes;
   kit.build(g, own);
 
   const glows = new Glows(glowSpots, 0xff9a48, 1.5);

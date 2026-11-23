@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, seeded } from '../../arenas/common';
+import { drawCamp, floorOfArena, planCamp } from './campDress';
+import type { Put, Role } from './propParts';
 import { HARBOUR_OBSTACLES } from '../../arenas/harbour';
 import { Glows, realProps } from '../../arenas/real';
 import type { ArenaDef, ArenaStage } from '../../arenas/types';
@@ -245,7 +247,10 @@ export function buildZone() {
 }
 
 /** Builds a sea zone's meshes. The harbour's own props load from its file and join the dressing when they arrive. */
-export function buildSeaZone(L: SeaLook, keep: { x: number; z: number }[] = []): { group: THREE.Group; update(dt: number, time: number): void; dispose(): void } {
+export function buildSeaZone(L: SeaLook, keep: { x: number; z: number }[] = [], n?: number): { group: THREE.Group; update(dt: number, time: number): void; dispose(): void } {
+  // (2026-11-23) the camp's own scenes, laid out first: the dressing below keeps clear of them (campDress.ts)
+  const camp = planCamp('sea', n, L, keep);
+  keep = [...keep, ...camp.foot];
   const g = new THREE.Group();
   const own: { dispose(): void }[] = [];
   const mat = (color: number, rough = 0.85, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => {
@@ -486,6 +491,10 @@ export function buildSeaZone(L: SeaLook, keep: { x: number; z: number }[] = []):
     kit.add(darkWood, cyl(0.12, 0.16, 2.6, 6), x, 0, z).add(gold, cyl(0.2, 0.2, 0.1, 6), x, 2.6, z);
     glowSpots.push({ x, y: 2.85, z, size: 1.6 });
   }
+  // the camp's scenes in the Sea's colours (no new material: rope in cream, the catch in stone, a garden's rows in teal)
+  const ROLE: Record<Role, THREE.Material> = { wood, dark: darkWood, plank, stone, rock, metal: iron, gold, cloth: sail, accent: teal, accent2: wine, catch: fish, clay, rope, flame: gold, ash: rock };
+  drawCamp(camp, (x, z, yaw): Put => (role, geo) => { kit.add(ROLE[role], geo, x, 0, z, yaw); });
+  g.userData.camp = camp.scenes; // for the pictures (pipeline/tools/climb-camps.js)
   kit.build(g, own);
 
   glowSpots.push(...land.glows);
@@ -540,7 +549,7 @@ export function buildSeaZone(L: SeaLook, keep: { x: number; z: number }[] = []):
 /** A sea floor made by the generator, as an arena: its own layout, the same stage. */
 export function seaArena(id: string, name: string, look: SeaLook, keep: { x: number; z: number }[] = []): ArenaDef {
   // The ring is the circle round the whole outline: the walk's box and the checks' grid; the outline's own walls keep a walk inside it.
-  return { id, name, ring: Math.ceil(Math.max(...rimOf(look)) + 1.5), obstacles: look.pieces.map((p) => p.o), stage: STAGE, hideGround: true, build: () => buildSeaZone(look, keep) };
+  return { id, name, ring: Math.ceil(Math.max(...rimOf(look)) + 1.5), obstacles: look.pieces.map((p) => p.o), stage: STAGE, hideGround: true, build: () => buildSeaZone(look, keep, floorOfArena(id)) };
 }
 
 /** The zone as an arena for `Duel.startBoss`: its ring is `ZONE_R`, its cover `ZONE_COVER`, its look a coast by day (land.ts). */

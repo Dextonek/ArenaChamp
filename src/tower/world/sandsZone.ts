@@ -3,6 +3,7 @@ import { crateLoaded, hv, tent, type Put, type Role } from './propParts';
 import { along, roadNet } from './roads';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
+import { drawCamp, floorOfArena, planCamp } from './campDress';
 import { Glows } from '../../arenas/real';
 import type { ArenaDef, ArenaStage } from '../../arenas/types';
 import { grassStands, rimAt } from './land';
@@ -231,7 +232,10 @@ const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d).
 const cyl = (r0: number, r1: number, h: number, n = 10) => new THREE.CylinderGeometry(r0, r1, h, n).translate(0, h / 2, 0);
 
 /** Builds a Sands zone's meshes. */
-export function buildSandsZone(look: SandsLook, keep: { x: number; z: number }[] = []): { group: THREE.Group; update(dt: number, time: number): void; dispose(): void } {
+export function buildSandsZone(look: SandsLook, keep: { x: number; z: number }[] = [], floorN?: number): { group: THREE.Group; update(dt: number, time: number): void; dispose(): void } {
+  // (2026-11-23) the camp's own scenes, laid out first: the dressing below keeps clear of them (campDress.ts)
+  const camp = planCamp('sands', floorN, look, keep);
+  keep = [...keep, ...camp.foot];
   const g = new THREE.Group();
   const own: { dispose(): void }[] = [];
   const M = materials(own);
@@ -486,6 +490,8 @@ export function buildSandsZone(look: SandsLook, keep: { x: number; z: number }[]
   }
   const deep = depth.build({ kit, gold: M.gold, into: g, own });
   g.userData.depth = { solids: deep.solids, pools: deep.pools, far: deep.far, places: look.places, scenes: deep.scenes, scenesMs: deep.scenesMs, look }; // for the checks and the pictures (pipeline/tools)
+  drawCamp(camp, (x, z, yaw) => part(x, z, yaw));
+  g.userData.camp = camp.scenes;
   kit.build(g, own);
   const farGroup = new THREE.Group();
   far.build(farGroup, own);
@@ -535,5 +541,5 @@ export function buildSandsZone(look: SandsLook, keep: { x: number; z: number }[]
 /** A Sands floor as an arena: its own layout and outline, the desert's stage. `keep`: the floor's spots (keep.ts `floorKeep`), which the depth's props keep clear of. */
 export function sandsArena(id: string, name: string, look: SandsLook, keep: { x: number; z: number }[] = []): ArenaDef {
   // The ring is the circle round the whole outline: the walk's box and the checks' grid; the outline's own walls keep a walk inside it.
-  return { id, name, ring: Math.ceil(Math.max(...look.rim) + 1.5), obstacles: look.pieces.map((p) => p.o), stage: STAGE, hideGround: true, build: () => buildSandsZone(look, keep) };
+  return { id, name, ring: Math.ceil(Math.max(...look.rim) + 1.5), obstacles: look.pieces.map((p) => p.o), stage: STAGE, hideGround: true, build: () => buildSandsZone(look, keep, floorOfArena(id)) };
 }
