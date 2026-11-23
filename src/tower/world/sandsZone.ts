@@ -80,7 +80,7 @@ function noiseOf(seed: number) {
 // --- the palette (sRGB): the ground's colours, a shade duller than the heroes ------------------------------------------------
 const SAND: RGB = [178, 142, 100], SAND_LIGHT: RGB = [192, 158, 112], SAND_DARK: RGB = [150, 114, 80], DUNE: RGB = [196, 160, 110];
 const STRATA: RGB[] = [[132, 72, 50], [156, 94, 62], [172, 118, 78], [112, 60, 44]];
-const FLAG: RGB = [128, 108, 90], ROAD: RGB = [118, 96, 78], TILE: RGB = [40, 128, 124];
+const FLAG: RGB = [128, 108, 90], TILE: RGB = [40, 128, 124];
 /** The strata's height (m): the cliffs are steps of this height. */
 const STEP = 2.6;
 
@@ -165,7 +165,7 @@ function paint(look: SandsLook, geo: Desert, L: number, extra?: (g: CanvasRender
     // gone (12 % -> 5 %), on a stream of their own.)
     // (2026-11-23, the user: "i also hate the roads", how they look: roadPaint.ts) worn, not stripes: ragged edges, a breathing width,
     // ruts, stones gone in patches, sand blown over the flags in fans
-    paintPavedRoads(g, roadNet(look.paths), { X, Z, ppm, half: 1.75, bed: [132, 104, 78], bedEdge: [112, 88, 66], slab: ROAD, long: 1.28, wide: 1.3, lanes: [-0.74, 0.74], gone: 0.05, ruts: false, drift: [204, 172, 128], creep: null, seed: look.seed });
+    paintPavedRoads(g, roadNet(look.paths), { X, Z, ppm, half: 1.75, bed: [102, 80, 60], bedEdge: [156, 126, 94], joint: [78, 60, 46], slab: [138, 114, 92], long: 1.28, wide: 1.3, lanes: [-0.74, 0.74], gone: 0.05, ruts: false, drift: [204, 172, 128], creep: null, seed: look.seed });
     // the depth's own (sandsDepth.ts): drifts in the rocks' lee, pebbles, the oasis pools, the dig's grid
     extra?.(g, X, Z, ppm);
     // The courts: square flags, a ring of turquoise tiles and two thin brass rings round the rim; the camp is packed earth.

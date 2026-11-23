@@ -64,6 +64,12 @@ the War's red soldiers still the old drawn figures, and the earlier reviews' sma
   edge made a brown sausage of it) and the War (old slabs in churned earth, ruts, patches gone, grass in the gaps); `paintMineTracks`
   for the Deep (ballast with grit, sleepers one by one, rust). Same course and width. Known: where two Sands roads cross, their flags
   overlap untidily. Fights world-1..5 and tower-horde the same prints. Sheet `docs/tower/roads/chapters-roads-before-after.jpg`.
+  **Crossings tidied (2026-11-23, "Tidy the crossings"):** `junctions()` in roadPaint.ts finds where roads meet (an end on another road,
+  two crossing, merged within 3 m); no road lays slabs there, the meeting gets one round of flags (plazas.ts). The Sands' roads had lost
+  their flags in the bed (bed lighter than the flags, a dark edge): now a dark bed and joint (`joint`), lighter flags, an edge that fades
+  into the sand. Sheet `docs/tower/roads/crossings-before-after.jpg` (`climb-roads.js` with `__roads.meets` or `__roads.at`). Fights
+  world-3 45b46573 and world-5 5267e5db (one run of world-5 printed 56baef9d; the rerun was the old print: the other session's hero
+  files were changing in the working tree). Seen, not changed: on floor 27 two roads run side by side a few metres apart near a crossing.
 
 ## The Climb's floors: what faces wrong, set right, and every chapter's props in more detail (2026-11-19/20), pushed (14dc4a4c), NOT live
 

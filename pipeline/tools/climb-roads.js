@@ -64,12 +64,19 @@ for (const n of FLOORS) {
         if (!meet || d < meet.d) meet = { d, at: { x: w.x + (p.x - w.x) * 0.25, z: w.z + (p.z - w.z) * 0.25 }, k };
       }
     }
-    const spots = [['straight', best?.at], ['bend', bend?.at], [`meets ${meet?.k ?? ''}`, meet?.at]];
+    let spots = [['straight', best?.at], ['bend', bend?.at], [`meets ${meet?.k ?? ''}`, meet?.at]];
+    // `window.__roads.meets`: four places where roads meet instead (roadPaint.ts `junctions`), no low view
+    if (window.__roads?.at?.[n]) spots = window.__roads.at[n].map((p, i) => [`where roads meet ${i + 1}`, W0(p)]);
+    else if (window.__roads?.meets) {
+      const { roadNet } = await import('/src/tower/world/roads.ts'), { junctions } = await import('/src/tower/world/roadPaint.ts');
+      spots = junctions(roadNet(paths), 1.75).slice(0, 4).map((j, i) => [`where roads meet ${i + 1}`, W0([j.x, j.z])]);
+    }
     let col = 0;
     for (const [label, at] of spots) {
       if (at) { _world.go(at.x, at.z); _world.step(0.8); }
       put(row, col++, `${n} ${def.name}: ${label}`);
     }
+    if (window.__roads?.meets || window.__roads?.at) { row++; try { _world.end(); } catch (e) { /* none */ } continue; }
     // a low view along the network from behind the bend
     const cam = api.heroMode.host?.camera ?? api.camera;
     const at = bend?.at ?? def.start;

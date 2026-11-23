@@ -1,5 +1,6 @@
 import { seeded } from '../../arenas/common';
 import { along, offsetLine } from './roads';
+import { paintPlaza } from './plazas';
 
 /**
  * The roads, painted as roads people and carts have worn (2026-11-23, the user: "i also hate the roads", then: how they look). They
@@ -125,6 +126,8 @@ export interface PavedRoadSpec {
   bed: RGB;
   bedEdge: RGB;
   slab: RGB;
+  /** The joint round each slab (default: the bed's edge). */
+  joint?: RGB;
   /** A slab's length along the road and its width across (m), and the lanes' offsets from the middle. */
   long: number;
   wide: number;
@@ -157,6 +160,10 @@ export function paintPavedRoads(g: CanvasRenderingContext2D, net: Pt[][], o: Pav
   each(0.32, (k, x, z, ux, uz, s) => { const off = (rnd() - 0.5) * 0.5; dot(x - uz * off, z + ux * off, halfAt(k, s) + 0.15 + rnd() * 0.2, rgba(o.bedEdge, 0.5, 0.92 + rnd() * 0.16)); });
   each(0.3, (k, x, z, ux, uz, s) => { const off = (rnd() - 0.5) * 0.3; dot(x - uz * off, z + ux * off, halfAt(k, s) - 0.1 - rnd() * 0.15, rgba(o.bed, 1, 0.96 + 0.05 * wave(k, s, 2, 0.12))); });
 
+  // Where roads meet (2026-11-23, the user: "Tidy the crossings"): each road laid its own slabs over the other's, two grids at an angle
+  // in a heap. Now no road lays slabs there; the meeting gets its own round of flags (plazas.ts) after them.
+  const meets = junctions(net, o.half);
+  const inMeet = (x: number, z: number, pad = 0) => meets.some((m) => Math.hypot(m.x - x, m.z - z) < m.r + pad);
   // the slabs
   const outer = Math.max(...o.lanes.map(Math.abs));
   net.forEach((p, k) => {
@@ -165,13 +172,14 @@ export function paintPavedRoads(g: CanvasRenderingContext2D, net: Pt[][], o: Pav
       const stag = (row++ & 1 ? 0.5 : 0) * o.long * 0.5, patch = wave(k, s, 3, 0.09);
       for (const lane of o.lanes) {
         const edge = Math.abs(lane) >= outer - 1e-6;
+        if (inMeet(x - uz * lane, z + ux * lane, 0.4)) continue;
         if (rnd() < o.gone + 0.35 * Math.max(0, -patch - 0.35) + (edge ? 0.06 : 0)) continue; // gone: alone, or several together in a worn patch
         const sc = edge ? 0.82 + rnd() * 0.15 : 0.95 + rnd() * 0.05, jl = (rnd() - 0.5) * (edge ? 0.16 : 0.06);
         g.save();
         g.translate(X(x - uz * (lane + jl) + ux * stag), Z(z + ux * (lane + jl) + uz * stag));
         g.rotate(Math.atan2(uz, ux) + (rnd() - 0.5) * (edge ? 0.14 : 0.05));
         const L = o.long * sc * ppm, Wd = o.wide * sc * ppm, rr = Math.min(L, Wd) * 0.16;
-        g.fillStyle = rgba(o.bedEdge, 0.75);
+        g.fillStyle = rgba(o.joint ?? o.bedEdge, 0.75);
         g.beginPath(); g.roundRect(-L / 2 - 0.04 * ppm, -Wd / 2 - 0.04 * ppm, L + 0.08 * ppm, Wd + 0.08 * ppm, rr); g.fill();
         g.fillStyle = rgba(o.slab, 1, 0.86 + 0.06 * wave(k, s, 2, 0.2) + rnd() * 0.14);
         g.beginPath(); g.roundRect(-L / 2 + 0.03 * ppm, -Wd / 2 + 0.03 * ppm, L - 0.06 * ppm, Wd - 0.06 * ppm, rr); g.fill();
@@ -184,6 +192,7 @@ export function paintPavedRoads(g: CanvasRenderingContext2D, net: Pt[][], o: Pav
     }, o.long * 0.5);
   });
 
+  for (const m of meets) paintPlaza(g, { px: X(m.x), pz: Z(m.z), ppm, r: m.r + 0.3, pattern: 'flags', shape: 'round', size: o.wide * 0.85, base: o.slab, joint: o.joint ?? o.bedEdge, soil: null, creep: o.creep, border: null, wear: o.gone * 1.5, seed: m.x * 13 + m.z * 7 + o.seed });
   // the carts' ruts, worn soft into the stone
   if (o.ruts) each(0.2, (k, x, z, ux, uz, s) => {
     const deep = wave(k, s, 4, 0.23);
@@ -237,4 +246,40 @@ export function paintMineTracks(g: CanvasRenderingContext2D, net: Pt[][], o: { X
     g.beginPath(); offsetLine(p, s).forEach(([dx, dz], i) => (i ? g.lineTo(X(dx), Z(dz)) : g.moveTo(X(dx), Z(dz)))); g.stroke();
   }
   each(0.6, (x, z, ux, uz) => { if (rnd() < 0.8) return; for (const s of [-0.55, 0.55]) if (rnd() < 0.6) { const w = s + (rnd() - 0.5) * 0.06; dot(x - uz * w, z + ux * w, 0.05 + rnd() * 0.05, rgba(RUST, 0.6)); } });
+}
+
+/**
+ * Where the roads meet: a road's end on another road (a T), and two roads crossing; each a round as wide as the roads with a margin,
+ * those within 3 m of each other as one. Offsets from the middle, as the roads.
+ */
+export function junctions(net: Pt[][], half: number) {
+  const near = (p: Pt[], x: number, z: number) => {
+    let best = { d: 1e9, x: 0, z: 0 };
+    for (let i = 1; i < p.length; i++) {
+      const [ax, az] = p[i - 1], [bx, bz] = p[i], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez;
+      const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)) : 0, px = ax + ex * t, pz = az + ez * t, d = Math.hypot(x - px, z - pz);
+      if (d < best.d) best = { d, x: px, z: pz };
+    }
+    return best;
+  };
+  const pts: { x: number; z: number }[] = [];
+  net.forEach((p, k) => {
+    for (const [x, z] of [p[0], p[p.length - 1]]) net.forEach((q, j) => { if (j !== k) { const n = near(q, x, z); if (n.d < half + 0.8) pts.push({ x: n.x, z: n.z }); } });
+    net.forEach((q, j) => {
+      if (j <= k) return;
+      for (let i = 1; i < p.length; i++) for (let m = 1; m < q.length; m++) {
+        const [ax, az] = p[i - 1], [bx, bz] = p[i], [cx, cz] = q[m - 1], [dx, dz] = q[m];
+        const den = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / den, u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / den;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) pts.push({ x: ax + (bx - ax) * t, z: az + (bz - az) * t });
+      }
+    });
+  });
+  const out: { x: number; z: number; r: number; n: number }[] = [];
+  for (const p of pts) {
+    const m = out.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 3);
+    if (m) { m.x = (m.x * m.n + p.x) / (m.n + 1); m.z = (m.z * m.n + p.z) / (m.n + 1); m.n++; } else out.push({ ...p, r: half + 0.9, n: 1 });
+  }
+  return out;
 }
