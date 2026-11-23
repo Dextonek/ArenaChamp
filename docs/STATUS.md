@@ -35,6 +35,15 @@ the War's red soldiers still the old drawn figures, and the earlier reviews' sma
   shows the camps as they were. Checks: all 15 floors shot (`pipeline/tools/climb-camps.js`, `docs/tower/camps/`, sheet
   `camps-before-after.jpg`), each gets three; the props probe finds nothing at them; fights world-1..5 and tower-horde the same prints;
   draw calls and opening time the same within noise (one to three draws). Next on the page: the places' ground, the War's red soldiers.
+- **Sample (2026-11-23), waiting on the user's nod: the places' ground, the Sea only** (the user: "The places' ground"). Every place in
+  all five chapters is painted as a hard circle of square stones on a dark joint with a ring round it (land.ts, woodZone, sandsZone,
+  deepZone, warZone painters). New painter `src/tower/world/plazas.ts` (`paintPlaza`): patterns `cobbles` (a square crossed by two bands
+  of slabs), `flags` (running bond), `rings` (round a bare foot); outline a wobbling round or a rounded square; the stones thin out,
+  shrink and go astray at the edge over trodden soil, grass creeping in; the joint only round each stone; its own random stream. Used
+  by the Sea (land.ts): market and village cobbles, fort a square slab yard, chapel slabs, lighthouse and beacon rings, the ruin's floor
+  half gone. Canvas only: world-1's fight the same (ee9fa694). Sheet `docs/tower/places/sea-places-before-after.jpg`, shots by
+  `pipeline/tools/climb-places.js`. Next if the user nods: the Wood's stones/shrine/heart, the Sands' courts (their turquoise band and
+  brass rings kept as a border that breaks), the Deep's halls, yards, shore and well, the War's paved rounds (its brass ring).
 
 ## The Climb's floors: what faces wrong, set right, and every chapter's props in more detail (2026-11-19/20), pushed (14dc4a4c), NOT live
 

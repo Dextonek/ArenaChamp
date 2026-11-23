@@ -4,6 +4,7 @@ import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { Sea } from '../../arenas/real';
 import { buildDepth } from './depth';
 import { along, roadNet } from './roads';
+import { paintPlaza } from './plazas';
 import type { Kit } from './zone';
 
 /**
@@ -239,36 +240,23 @@ function paint(spec: LandSpec, geo: Geo, L: number) {
       g.fillStyle = grad;
       g.beginPath(); g.arc(X(dx), Z(dz), (r + edge) * ppm, 0, Math.PI * 2); g.fill();
     };
-    const stones = (dx: number, dz: number, r: number, size: number, base: RGB, joint: string) => {
-      g.save();
-      g.beginPath(); g.arc(X(dx), Z(dz), r * ppm, 0, Math.PI * 2); g.clip();
-      g.fillStyle = joint;
-      g.fillRect(X(dx - r), Z(dz - r), 2 * r * ppm, 2 * r * ppm);
-      for (let z = dz - r; z < dz + r; z += size) for (let x = dx - r + ((((z - dz) / size) | 0) % 2) * size * 0.5; x < dx + r; x += size) {
-        const t = 0.86 + 0.24 * rnd();
-        g.fillStyle = `rgb(${Math.round(base[0] * t)},${Math.round(base[1] * t)},${Math.round(base[2] * t)})`;
-        const inset = size * 0.09;
-        g.beginPath();
-        g.roundRect(X(x) + inset * ppm, Z(z) + inset * ppm, (size - 2 * inset) * ppm, (size - 2 * inset) * ppm, size * 0.22 * ppm);
-        g.fill();
-      }
-      g.restore();
-      g.strokeStyle = 'rgba(60,54,48,0.55)';
-      g.lineWidth = 0.14 * ppm;
-      g.beginPath(); g.arc(X(dx), Z(dz), r * ppm, 0, Math.PI * 2); g.stroke();
-    };
+    const plaza = (p: { x: number; z: number }, dx: number, dz: number, r: number, pattern: 'cobbles' | 'flags' | 'rings', shape: 'round' | 'square', size: number, base: RGB, joint: RGB, foot?: number, wear = 0) =>
+      paintPlaza(g, { px: X(dx), pz: Z(dz), ppm, r, pattern, shape, size, base, joint, soil: DIRT_EDGE, creep: [70, 92, 50], foot, wear, seed: p.x * 31 + p.z * 17 + (spec.seed ?? 0) });
     for (const p of spec.places) {
       const dx = p.x - RING.x, dz = p.z - RING.z;
       switch (p.kind ?? p.id) {
         case 'camp': disc(dx, dz, p.r - 0.5, rgba(DIRT, 0.9), 2); break; // packed earth round the fire
-        case 'market': case 'village': stones(dx, dz, p.r, 0.7, [132, 124, 110], '#4e4840'); break; // a town square's cobbles
-        case 'lighthouse': case 'beacon': stones(dx, dz, p.r - 1.5, 1.4, [126, 122, 114], '#55524e'); break; // flagstones at its foot
-        case 'fort': case 'chapel': stones(dx, dz, p.r - 1, 1.2, [118, 114, 106], '#4c4944'); break;
+        // (2026-11-23, "The places' ground": plazas.ts) each its own paving, its edge breaking up into the grass; no ring round it
+        case 'market': case 'village': plaza(p, dx, dz, p.r, 'cobbles', 'square', 0.48, [132, 124, 110], [78, 72, 64]); break; // a town square's cobbles
+        case 'lighthouse': plaza(p, dx, dz, p.r - 1, 'rings', 'round', 1.1, [126, 122, 114], [85, 82, 78], 2.7); break; // rings of stone round its foot
+        case 'beacon': plaza(p, dx, dz, p.r - 1.5, 'rings', 'round', 1.0, [126, 122, 114], [85, 82, 78], 1.2); break;
+        case 'fort': plaza(p, dx, dz, p.r - 0.5, 'flags', 'square', 1.0, [118, 114, 106], [76, 73, 68]); break; // a yard of long slabs
+        case 'chapel': plaza(p, dx, dz, p.r - 1, 'flags', 'round', 0.9, [124, 120, 110], [76, 73, 68]); break;
         case 'caves': disc(dx, dz, p.r, 'rgba(96,90,84,0.9)', 2.5); break; // gravel
         case 'wreck': case 'shipyard': case 'saltworks': disc(dx, dz, p.r, 'rgba(150,136,104,0.55)', 3); break; // trodden sand
       }
     }
-    if (spec.ruin) stones(spec.ruin.dx, spec.ruin.dz + 0.5, 6.5, 1.2, [118, 114, 106], '#4c4944');
+    if (spec.ruin) plaza({ x: spec.ruin.dx, z: spec.ruin.dz }, spec.ruin.dx, spec.ruin.dz + 0.5, 6.5, 'flags', 'square', 1.1, [118, 114, 106], [76, 73, 68], undefined, 0.6); // an old floor, half gone
   });
 }
 

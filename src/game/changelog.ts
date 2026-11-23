@@ -129,6 +129,11 @@ export const CHANGELOG: Release[] = [
         title: 'Every Climb floor’s camp its own',
         text: 'The ten camps of a chapter were the same camp: the fire, two tents and the crates in the same places. The fire and the tents stay where they are, and round them each floor now has three things of its own from its chapter: a handcart with sacks, a washing line, a woodpile with an axe in the block, a rack of drying fish or hides, a table and bench, a small well, a lookout on stilts, the camp’s banner in its army’s colour, or a little garden in the Wood. No two floors of a chapter set up camp alike.',
       },
+      {
+        tag: 'Tower',
+        title: 'The Sea’s places on their own ground',
+        text: 'On the Sea’s floors every place stood on the same round disc of grey stones with a ring drawn round it. Now each has its own paving, and none ends in a circle: the market is a square of cobbles crossed by two bands of big slabs, the fort a yard of long slabs squared to its walls, the lighthouse and the beacon stand in rings of stone round their foot, and at the edge the stones thin out and the grass creeps in.',
+      },
     ],
   },
   {
