@@ -3,10 +3,9 @@
 
 
 
-## Pushed 2026-11-20: GitHub main is 14dc4a4c (the wyrm, Wick, the spell rules line, the gallery, the research, the showpieces'
-## rest, the Climb's clean roads and roadsides, the hunting plains, the beasts, the arena landmarks, Hank's firs, the floors' facing
-## and every chapter's props in detail). NOT live: a deploy needs its own
-## request (`npm run cf:deploy`); PROTOCOL 20 makes open tabs reload. The live game is the 2026-11-16 version.
+## Pushed 2026-11-23: GitHub main is 6740d0ab (everything up to the Climb's crossings: camps, places' ground, roads, rooms, HUD).
+## NOT live: a deploy needs its own request (`npm run cf:deploy`); PROTOCOL 20 makes open tabs reload. The live game is the
+## 2026-11-16 version.
 
 ## The Tower's touch-ups (2026-11-23): the HUD's titles fixed, committed, NOT pushed, NOT live; what comes next waits on the user
 
