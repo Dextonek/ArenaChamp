@@ -3,8 +3,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RING, canvasTexture, seeded } from '../../arenas/common';
 import { Sea } from '../../arenas/real';
 import { buildDepth } from './depth';
-import { along, roadNet } from './roads';
+import { roadNet } from './roads';
 import { paintPlaza } from './plazas';
+import { paintDirtRoads } from './roadPaint';
 import type { Kit } from './zone';
 
 /**
@@ -215,22 +216,8 @@ function paint(spec: LandSpec, geo: Geo, L: number) {
     // were sprinkled all over it, 2 a metre, and read as noise). Its own random stream: the plazas drawn after keep their stones.
     g.lineCap = g.lineJoin = 'round';
     const rgba = (c3: RGB, a: number) => `rgba(${c3[0]},${c3[1]},${c3[2]},${a})`;
-    const net = roadNet(spec.paths), prnd = seeded(57 + (spec.seed ?? 0));
-    for (const [w, col, a] of [[5.6, [52, 70, 40] as RGB, 0.22], [4.3, DIRT_EDGE, 0.85], [3.7, DIRT, 1], [1.6, DIRT_MID, 0.42]] as [number, RGB, number][]) {
-      g.strokeStyle = rgba(col, a);
-      g.lineWidth = w * ppm;
-      for (const path of net) {
-        g.beginPath();
-        path.forEach(([dx, dz], i) => (i ? g.lineTo(X(dx), Z(dz)) : g.moveTo(X(dx), Z(dz))));
-        g.stroke();
-      }
-    }
-    for (const path of net) along(path, 0.9, (dx, dz, ux, uz) => {
-      if (prnd() < 0.45) return;
-      const side = (prnd() < 0.5 ? -1 : 1) * (1.45 + prnd() * 0.45);
-      g.fillStyle = prnd() < 0.5 ? 'rgba(150,128,96,0.75)' : 'rgba(84,66,48,0.65)';
-      g.beginPath(); g.arc(X(dx - uz * side), Z(dz + ux * side), (0.06 + prnd() * 0.07) * ppm, 0, Math.PI * 2); g.fill();
-    });
+    // (2026-11-23, the user: "i also hate the roads", how they look) laid as a worn cart road: ragged edges, ruts, puddles (roadPaint.ts)
+    paintDirtRoads(g, roadNet(spec.paths), { X, Z, ppm, half: 1.85, dirt: DIRT, edge: DIRT_EDGE, mid: DIRT_MID, grass: [70, 92, 50], water: [84, 108, 112], seed: spec.seed ?? 0 });
     // The plazas, each as the place it is.
     const disc = (dx: number, dz: number, r: number, inner: string, edge = 1.5) => {
       const grad = g.createRadialGradient(X(dx), Z(dz), 0, X(dx), Z(dz), (r + edge) * ppm);

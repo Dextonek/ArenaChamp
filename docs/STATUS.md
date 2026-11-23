@@ -50,6 +50,15 @@ the War's red soldiers still the old drawn figures, and the earlier reviews' sma
   turquoise band (`border`); the Deep's halls (fitted flags, square), yards (cobbles), shore (worn), well (rings); the War's keep (a slab
   yard), works (cobbles), hill (rings), ridges and siege (broken). Soft discs (camps, dens, pools, farms) as they were. Sheet
   `docs/tower/places/chapters-places-before-after.jpg` (floors 14, 24, 34, 44). Fights the same prints.
+- **Sample (2026-11-23), waiting on the user's nod: the roads' look, the Sea only** (the user: "i also hate the roads we need to
+  figure something with them"; asked what, "How they look": not their layout, not how many, not the roadside props). They were four
+  clean stripes of one width (land.ts). New painter `src/tower/world/roadPaint.ts` (`paintDirtRoads`): laid in dabs, the width breathing
+  13 %, ragged edges, two soft broken ruts with grass on the crown, puddles in the ruts, flat stones, pebbles and grass tufts over the
+  edges, each layer for every road before the next (junctions run together); the same course and width on the whole (the kerbs and
+  lanterns where they were). A first try drew sharp ruts with a light line beside each (read as a railway) and gave each dab its own
+  shade (rings like wood grain): both fixed. Canvas only: world-1 the same (ee9fa694). Sheet `docs/tower/roads/sea-roads-before-after.jpg`
+  (`pipeline/tools/climb-roads.js` on floors 1, 4, 7). Next if the user nods: the Wood's trails (dirt, darker, no puddles in a dry
+  wood?), a paved version for the Sands and the War (worn slabs, missing stones, sand or mud in the joints), the Deep's tracks.
 
 ## The Climb's floors: what faces wrong, set right, and every chapter's props in more detail (2026-11-19/20), pushed (14dc4a4c), NOT live
 

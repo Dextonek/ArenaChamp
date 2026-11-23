@@ -134,6 +134,11 @@ export const CHANGELOG: Release[] = [
         title: 'Every Climb place on its own ground',
         text: 'On every Climb floor the places stood on the same round disc of stones with a ring drawn round it. Now each kind has its own paving, and none ends in a circle: a market or a caravanserai is a square of cobbles crossed by two bands of big slabs, a fort or a keep a yard of long slabs, a lighthouse, a tower, a shrine or the War’s hill stands in rings of stone round its foot, the giants’ floor and the War’s ridges are old and broken, and the Sands keep their turquoise band as a border that breaks with the edge. At the edge the stones thin out over trodden earth and the grass creeps in.',
       },
+      {
+        tag: 'Tower',
+        title: 'The Sea’s roads worn by carts and feet',
+        text: 'The Sea’s roads were clean brown stripes of one width, like lines on a map. Now they are worn cart roads: their width changes as they go and their edges are ragged, two wheel ruts run along them with grass on the crown between, puddles stand in the ruts, flat stones show through the dirt and the grass creeps over the sides.',
+      },
     ],
   },
   {
