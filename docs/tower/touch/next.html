@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower touch-ups</title>
+<style>
+:root { --bg:#f7f4ee; --card:#fff; --ink:#22201c; --dim:#6d675d; --line:#e2dccf; --gold:#b8862b; --ok:#3d7a3a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16140f; --card:#211e18; --ink:#eee8dc; --dim:#a39b8c; --line:#3a352c; --ok:#7fbf6a; } }
+:root[data-theme="dark"] { --bg:#16140f; --card:#211e18; --ink:#eee8dc; --dim:#a39b8c; --line:#3a352c; --ok:#7fbf6a; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:900px; margin:0 auto; padding:24px 16px 48px; }
+h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:19px; margin:30px 0 8px; }
+.sub { color:var(--dim); margin:0 0 18px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; }
+img { width:100%; height:auto; border-radius:8px; display:block; margin-top:10px; }
+.tag { display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:10px; border:1px solid var(--line); color:var(--dim); margin-left:6px; }
+.done { color:var(--ok); border-color:var(--ok); }
+ol li { margin:6px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>The Tower: what still wants a touch</h1>
+<p class="sub">A look round the Climb on 2026-11-23: five floors (one a chapter) as a player sees them on a computer and on a phone, the camp, the map, a quest card, the hunting plain and every room behind the doors; plus the open items from the earlier floor reviews.</p>
+
+<h2>Fixed today <span class="tag done">done</span></h2>
+<div class="card">
+<b>Titles over the HUD.</b> The big words that open a room lay on the box at the top left that says what the room asks; the gate's whole rule was its title (two lines on a computer, four on a phone). Now every room's title sits below the box (on a phone between the hero and the thumbs' controls), the gate's title is just "The gate" with its rule under it, a person's card sits above the spell bar on a computer, and a place's name on a phone no longer lies across the floor's panel. Top row before, bottom row after:
+<img src="phone-before-after.jpg" alt="Phone: before and after for the card, the plain's name, the ruler's, gate's and trial's titles">
+<img src="desktop-before-after.jpg" alt="Computer: the card above the spell bar, the gate's title">
+</div>
+
+<h2>What could come next</h2>
+
+<div class="card">
+<b>1. The trial and rival rooms are the same dark room on every floor.</b> The ruler's room and the gate's are dressed in their chapter (the Sea's deck, the Sands' columns, the Deep's crystals, the War's lines), but behind the trial's and the rival's doors there is always the same round tower room, a gold ring and a dark floor, from floor 1 to 50.
+<img src="next-rooms.jpg" alt="Floor 24 and 44: the ruler's room in its chapter's look beside the plain trial and rival rooms">
+<p class="sub" style="margin:8px 0 0">Proposal: both rooms in the floor's chapter, as the ruler's are (its floor, edge, light and a few of its props), keeping their own marks (the trial's rings and sectors, the rival's arch).</p>
+</div>
+
+<div class="card">
+<b>2. Every camp of a chapter is the same camp.</b> The ten floors of a chapter start in one layout: the fire, two tents, the same crates and logs in the same places. A player climbing sees it ten times.
+<img src="next-camps.jpg" alt="Three camps of the Sea and three of the Sands: the same layout">
+<p class="sub" style="margin:8px 0 0">Proposal: the camp's dressing varies by floor (a cart, a washing line, a well, a stack of nets...), the fire and the tents where they are (they are cover).</p>
+</div>
+
+<div class="card">
+<b>3. Most places stand on the same round paved disc.</b> A lighthouse, a beacon, a fort and the War's ridges all sit on a circle of flagstones with a ring round it, so from above every place looks like a coin.
+<img src="next-places.jpg" alt="Places on round paved discs on the Sea and in the War">
+<p class="sub" style="margin:8px 0 0">Proposal: each kind of place gets its own ground (a market square, a fort's yard, flags that break up at their edge into grass).</p>
+</div>
+
+<div class="card">
+<b>4. The War's red side still fights as the old drawn figures.</b> The blue army's footmen and bowmen are models; the red's are the blocky figures from before.
+<img src="next-soldiers.jpg" alt="The red footman and bowman beside the blue footman and bowman">
+</div>
+
+<div class="card">
+<b>Smaller, from the earlier reviews (still open):</b>
+<ol>
+<li>On floors 4, 6, 24, 26, 27 and 29 the lair's wall runs into the hill or the dune at one end.</li>
+<li>Floors 31-40: crystals on the north arch's sill seem to hang in the air from a low camera; about 90 small rocks a floor lie wholly underground.</li>
+<li>Floor 46: the Grey Rider walks on foot; an enemy's goal there cannot be reached, so the whole field is searched every frame.</li>
+<li>The crowns 20 and 50: Ash's wide body seems to hang over the lava from the steep camera.</li>
+<li>Names repeat between floors (Abel on 35 and 36, Tobin on 32, 37 and 39; floor 39's lore stone is floor 31's).</li>
+<li>The hunting plains' wild ones are not shared online (others see you fight nothing): a server change and a deploy.</li>
+<li>A Deep floor takes up to 3.9 s to build on a phone (floor 35 about 3.5 s, floor 31 1 s).</li>
+</ol>
+</div>
+</main>
+</body>
+</html>

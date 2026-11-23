@@ -8,6 +8,16 @@
 ## and every chapter's props in detail). NOT live: a deploy needs its own
 ## request (`npm run cf:deploy`); PROTOCOL 20 makes open tabs reload. The live game is the 2026-11-16 version.
 
+## The Tower's touch-ups (2026-11-23): the HUD's titles fixed, committed, NOT pushed, NOT live; what comes next waits on the user
+
+The user: "lets look at more things in tower that need touch". A survey (`pipeline/tools/climb-touch-survey.js` with world-shots.py
+on a dev server: floors 4, 14, 24, 34, 44 on a computer, 4 and 34 on a phone; `docs/tower/touch/`). Fixed: the rooms' titles lay on
+their goal box (pieces/hud.ts: 30 % down, a phone's 60 %), the gate's title is "The gate" with its rule under it (pieces/duels.ts), a
+desktop's person card above the spell bar (hud.ts, 118 px), a phone's floor banner at 63 % (it lay on the floor's panel). The page
+`docs/tower/touch/next.html` lists what could come next: the trial's and the rival's rooms the same dark room on every floor (the
+ruler's and the gate's are in their chapter's look), every camp of a chapter the same layout, places on the same round paved disc,
+the War's red soldiers still the old drawn figures, and the earlier reviews' small open items. **Waiting on the user:** which first.
+
 ## The Climb's floors: what faces wrong, set right, and every chapter's props in more detail (2026-11-19/20), pushed (14dc4a4c), NOT live
 
 The user: "make the floor thing more detailed and look at all models and make it more details and correct the directional", then
