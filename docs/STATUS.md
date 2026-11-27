@@ -16,6 +16,14 @@ Three project skills written from its useful parts, adapted to our script-built 
 each kind of weight, before-and-after without losing the silhouette, a glb measuring script), `.claude/skills/model-check` (scale,
 facing per reader, normals, floating parts, pictures in the game's camera beside the line-up, a READY / NOT READY verdict). Notice
 and license: `.claude/skills/THIRD_PARTY.md`. Seen: the three showpiece creatures are two to five times the budget the new skill sets.
+- **Done (2026-11-27): the showpiece creatures lighter** (the user: "Yes, lighten them"; the model-budget skill). Water dragon 119k
+  triangles 2.1 MB -> 61k 0.46 MB; jade serpent 169k 3.0 MB -> 69k 0.50 MB (twice as long; coarser would show in its outline); the
+  eye 130k 5.3 MB -> 63k 0.47 MB. `blender/creatures/dragon.py` `thin()`: the head as before (a 0.3 collapse), the body behind
+  x = 1.35 un-subdivided twice on the remesh's own grid (a collapse to the same count left long slivers that streaked in the light).
+  `eye.py`: the face dome decimated to 0.1, smooth by angle 40 deg after the socket's cut (the cut had left most of it flat: 140k
+  file vertices), plates, lids and eyeball coarser. Both export with meshopt; `src/showpiece/stage3d.ts` decodes it. Checked: stills
+  before and after (`docs/showpiece/creatures-lighter.jpg`), the three pieces (tide, jade, scarlet) drawn frame by frame with
+  `pipeline/tools/showpiece-shots.py`, loading in the page with no console errors.
 
 ## NOT live: a deploy needs its own request (`npm run cf:deploy`); PROTOCOL 20 makes open tabs reload. The live game is the
 ## 2026-11-16 version.

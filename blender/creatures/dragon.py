@@ -174,9 +174,7 @@ def skin(fig):
     sm2.factor = 0.5
     sm2.iterations = 1
     bpy.ops.object.modifier_apply(modifier="soft")
-    dec = ob.modifiers.new("fewer", "DECIMATE")
-    dec.ratio = 0.3
-    bpy.ops.object.modifier_apply(modifier="fewer")
+    thin(ob)
     for key in ("scales", "belly", "mouth"):
         ob.data.materials.append(fig.mats[key])
     jaw_top = lambda x: jaw_point((x, 0, -0.14)).z    # noqa: E731  the jaw's upper surface, opened
@@ -194,6 +192,33 @@ def skin(fig):
         if c.x > 1.05 and n.z < -0.55 and c.x < LENGTH - 0.3:
             p.material_index = 1
     return ob
+
+
+# (2026-11-27, the model-budget skill: "lighten them") The voxel remesh fine enough for the head's forms laid the same density
+# along the whole body: 107k triangles on the water dragon's skin, 164k on the serpent's, of which the head is a tenth. The head
+# (x < BODY_FROM) is thinned as before (a collapse to 0.3); the body behind it is un-subdivided on the remesh's own grid, twice
+# (a sixteenth of the faces), which keeps even quads. A collapse of the body to the same count left long slivers along it that
+# showed as streaks in the light, and would bend in straight segments on the page.
+BODY_FROM = 1.35
+
+
+def thin(ob):
+    me = ob.data
+    before = len(me.polygons)
+    bpy.context.view_layer.objects.active = ob
+    for p in me.polygons:
+        p.select = p.center.x > BODY_FROM
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_mode(type="FACE")
+    bpy.ops.mesh.unsubdivide(iterations=2)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for p in ob.data.polygons:
+        p.select = p.center.x <= BODY_FROM
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.decimate(ratio=0.3, use_symmetry=True, symmetry_axis="Y")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    tris = lambda ps: sum(len(p.vertices) - 2 for p in ps)  # noqa: E731
+    print(f"THIN {before} faces -> head {tris([p for p in ob.data.polygons if p.center.x <= BODY_FROM])}, body {tris([p for p in ob.data.polygons if p.center.x > BODY_FROM])} triangles")
 
 
 def top(x):
@@ -357,7 +382,7 @@ def export(kind, ob):
     ob.select_set(True)
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_yup=True, export_animations=False,
                               export_cameras=False, export_lights=False, export_draco_mesh_compression_enable=False,
-                              export_meshopt_compression_enable=False, export_vertex_color="NONE")
+                              export_meshopt_compression_enable=True, export_vertex_color="NONE")
     print(f"WROTE {out} {round(os.path.getsize(out) / 1024)} KB, {len(ob.data.vertices)} vertices, {len(ob.data.polygons)} faces")
 
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Layers } from './piece';
 
@@ -31,7 +32,8 @@ const loaded = new Map<string, Creature>();
 export function loadCreature(url: string): Promise<Creature> {
   let p = cache.get(url);
   if (!p) {
-    p = new GLTFLoader().loadAsync(url).then((gltf) => {
+    // (2026-11-27) the creatures are saved with meshopt compression, as the heroes are (a fifth of the file)
+    p = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((gltf) => {
       const root = new THREE.Group();
       const meshes: Creature['meshes'] = [];
       let length = 0;

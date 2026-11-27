@@ -104,8 +104,10 @@ def build():
     sm = face.modifiers.new("round", "CORRECTIVE_SMOOTH")
     sm.factor, sm.iterations, sm.use_only_smooth = 0.7, 6, True
     apply(face, sm)
+    # (2026-11-27, the model-budget skill: "lighten them") the dome is broad and gently curved: a tenth of the remesh's faces
+    # keeps its shape (it was 0.3: 54k triangles of face, the whole model 130k and 5 MB)
     dec = face.modifiers.new("fewer", "DECIMATE")
-    dec.ratio = 0.3
+    dec.ratio = 0.1
     apply(face, dec)
     # The socket: an almond cutter through the face, a little larger than the opening the lids leave.
     cbm = bmesh.new()
@@ -127,6 +129,12 @@ def build():
     b.solver = "EXACT"
     apply(face, b)
     bpy.data.objects.remove(cutter, do_unlink=True)
+    # The cut left most of the face's polygons flat-shaded (every corner its own vertex in the file: 140k of them). Smooth, as
+    # the header says, the socket's rim kept as a hard edge.
+    bpy.context.view_layer.objects.active = face
+    face.select_set(True)
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+    face.select_set(False)
     # --- Scales: rings of plates round the socket, laid on the face's surface, overlapping like a lizard's. ---
     bvh = BVHTree.FromObject(face, bpy.context.evaluated_depsgraph_get())
     fig = figkit.Fig("eye")
@@ -150,7 +158,7 @@ def build():
             side = nrm.cross(tang).normalized()
             rot = Matrix((tang, side, nrm)).transposed().to_4x4()
             s = size * rnd.uniform(0.85, 1.15)
-            fig.ellipsoid("scale", tuple(p + nrm * 0.02), (s * 1.25, s, s * 0.3), seg=(14, 8), rot=rot)
+            fig.ellipsoid("scale", tuple(p + nrm * 0.02), (s * 1.25, s, s * 0.3), seg=(11, 7), rot=rot)
     # A ridge of gold along the brow's edge.
     fig.mats["gold"] = M["gold"]
     pts = []
@@ -167,7 +175,7 @@ def build():
     def lid(name, origin, normal, thick):
         """A shell round the eyeball, cut by one plane (a clean arc of an edge), only its front half kept."""
         lb = bmesh.new()
-        sphere(lb, (0, 0, 0), (1.08, 1.08, 1.08), seg=(96, 64))
+        sphere(lb, (0, 0, 0), (1.08, 1.08, 1.08), seg=(64, 40))
         geom = lb.verts[:] + lb.edges[:] + lb.faces[:]
         bmesh.ops.bisect_plane(lb, geom=geom, plane_co=Vector(origin), plane_no=Vector(normal), clear_inner=True)
         geom = lb.verts[:] + lb.edges[:] + lb.faces[:]
@@ -184,7 +192,7 @@ def build():
     lower = lid("LidLower", (0, 0, -0.55), (0.05, -0.2, -1.0), 0.09)
     # --- The eyeball. ---
     eb = bmesh.new()
-    sphere(eb, (0, 0, 0), (1, 1, 1), seg=(96, 64))
+    sphere(eb, (0, 0, 0), (1, 1, 1), seg=(64, 40))
     eyeball = obj("Eyeball", eb, M["eye"])
     # The face and its scales as one object.
     bpy.ops.object.select_all(action="DESELECT")
@@ -202,7 +210,8 @@ def export(obs):
     for o in obs:
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_yup=True, export_animations=False,
-                              export_cameras=False, export_lights=False, export_vertex_color="NONE")
+                              export_cameras=False, export_lights=False, export_vertex_color="NONE",
+                              export_draco_mesh_compression_enable=False, export_meshopt_compression_enable=True)
     print(f"WROTE {OUT} {round(os.path.getsize(OUT) / 1024)} KB, " + ", ".join(f"{o.name} {len(o.data.vertices)}" for o in obs))
 
 
