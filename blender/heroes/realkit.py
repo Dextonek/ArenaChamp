@@ -646,6 +646,31 @@ class Real:
             else:
                 add(how, v.index, 1.0)
 
+    # A fighting figure's budget (.claude/skills/model-budget, 2026-11-27, the user: "Yes, lighten them"): twelve figures were
+    # 30k to 37k triangles. Over BUDGET, the figure's own pieces (garments, hair, props) are thinned evenly, by a collapse, to
+    # come to AIM; the body (face and hands, what bends) and every small piece (eyes, lashes, trims under 400) as they are. A
+    # figure under BUDGET is not touched.
+    BUDGET = 30000
+    AIM = 28500
+
+    def _budget(self, meshes):
+        tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)  # noqa: E731
+        total = sum(tri(o) for o in meshes)
+        if total <= self.BUDGET:
+            return
+        thin = [o for o in meshes if o is not self.body and not o.data.shape_keys and tri(o) >= 400]
+        keep = total - sum(tri(o) for o in thin)
+        ratio = max(0.45, min(1.0, (self.AIM - keep) / max(1, total - keep)))
+        for o in thin:
+            bpy.ops.object.select_all(action="DESELECT")
+            o.select_set(True)
+            bpy.context.view_layer.objects.active = o
+            m = o.modifiers.new("budget", "DECIMATE")
+            m.ratio = ratio
+            bpy.ops.object.modifier_move_to_index(modifier=m.name, index=0)  # before the armature, on the mesh as built
+            bpy.ops.object.modifier_apply(modifier=m.name)
+        print(f"BUDGET {self.name}: {total} -> {sum(tri(o) for o in meshes)} triangles ({len(thin)} pieces at {ratio:.2f})")
+
     def finish(self, out=None):
         """Binds the pieces, drops the skin under the clothes, merges everything into one mesh and writes the GLB."""
         out = out or os.path.join(OUT, f"{self.name}_v4.glb")
@@ -660,6 +685,7 @@ class Real:
         bm.to_mesh(body.data)
         bm.free()
         meshes = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == self.rig]
+        self._budget(meshes)
         bpy.ops.object.select_all(action="DESELECT")
         for o in meshes:
             o.select_set(True)

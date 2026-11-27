@@ -13,17 +13,21 @@ game's numbers: a three.js web game that must run on phones.
 
 | Kind | Triangles | Materials | File |
 |---|---|---|---|
-| Heroes (`heroes/*_v4.glb`, skinned) | 19k to 36k (middle 27k) | 8 to 11 | 350 to 510 KB |
-| The Climb's figures and things (`tower/*.glb`) | 11k to 37k (middle 25k) | about 9 to 11 | about 450 to 530 KB |
+| Heroes (`heroes/*_v4.glb`, skinned) | 19k to 29k (middle 27k) | 8 to 12 | 350 to 530 KB |
+| The Climb's figures and things (`tower/*.glb`) | 11k to 29k (middle 25k) | about 9 to 12 | about 450 to 530 KB |
 | Arena sets (`arenas/*.glb`) | 7.5k to 106k | 4 to 12 | 190 to 800 KB |
-| Showpiece creatures (`showpiece/*.glb`) | 119k to 169k | 5 to 9 | 2.1 to 5.3 MB |
+| Showpiece creatures (`showpiece/*.glb`) | 61k to 69k | 5 to 9 | 450 to 510 KB |
+
+Since 2026-11-27 every figure built by `blender/heroes/realkit.py` (heroes and the Climb's people) is held to 30k by its
+finish step (`Real._budget`: over 30k, its own pieces are thinned to 28.5k, the body untouched); the showpiece creatures were
+thinned in their builders (`blender/creatures/`).
 
 Starting budgets (a guide; the user's eye and the phone's frame decide):
 - A figure that fights (hero, boss, beast): **at most about 30k triangles, 12 materials, 600 KB**. Many on screen at once (a pack,
   an army) want half that.
 - A prop or a set piece: what its size on screen deserves; a thing the camera sees as a few pixels needs a few hundred triangles.
 - A showpiece creature seen large on a page: **aim for under 60k triangles and under 1.5 MB**. The three now are two to five times
-  that: a voxel remesh fine enough for the head's detail spreads the same density along a ten-metre body.
+  that were (a voxel remesh fine enough for the head's detail spread the same density along a ten-metre body).
 
 Measure a file's triangles and materials with the script at the bottom; measure what it costs in a frame with
 `python pipeline/tools/perf.py census` (who the draw calls belong to) and the `phone` profile (`docs/pipeline/performance.md`).

@@ -30,6 +30,14 @@ and license: `.claude/skills/THIRD_PARTY.md`. Seen: the three showpiece creature
   (8 heroes and 4 Climb people at 30k to 37k triangles; the three showpiece creatures at 61k to 69k). Remake it:
   `D:/blender/blender.exe --background --factory-startup --python pipeline/tools/models-gallery.py -- <thumbs>` (about 12 min, skips
   pictures already drawn), then `python -I pipeline/tools/models-gallery-page.py <thumbs>`.
+- **Done (2026-11-27): the 12 heavy figures lighter** (the user: "Yes, lighten them"). `blender/heroes/realkit.py` `Real._budget`
+  in `finish`: a figure over 30k triangles has its own pieces (garments, hair, props, not the body, nothing under 400) thinned
+  evenly by a collapse to 28.5k; under 30k nothing changes. Rebuilt: heroes phoenix timber sheep door grove chef dawn weather
+  (`real_build.py`), the Climb's sea.queen sea.admiral wood.briar wood.elder (`blender/tower/build.py --out public/models/tower`):
+  30.1k-37.4k -> 28.5k each, 460-525 KB. The builders' totals before thinning matched the old files exactly. Checked: stills
+  before and after (`docs/models/figures-lighter.jpg`, `pipeline/tools/model-stills.py`), old and new posed with the pack's clips in
+  Blender (no torn pieces), all 12 loaded in the game page (65 bones each). The gallery page redrawn: nothing over budget but the
+  three showpiece creatures (61k-69k against 60k).
 
 ## NOT live: a deploy needs its own request (`npm run cf:deploy`); PROTOCOL 20 makes open tabs reload. The live game is the
 ## 2026-11-16 version.
