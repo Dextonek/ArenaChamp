@@ -4,6 +4,19 @@
 
 
 ## Pushed 2026-11-23: GitHub main is 6740d0ab (everything up to the Climb's crossings: camps, places' ground, roads, rooms, HUD).
+
+## Blender skills taken in (2026-11-27), committed, NOT pushed
+
+The user asked whether the blender-skills pack (github.com/arjun988/blender-skills, 94 skills, MIT) is good for us. Not as a whole:
+it adds a second Blender MCP server (ahujasid's, port 9876) beside ours, its skills call that server's tools, it has cartoon,
+chibi and anime style skills against the art bible, and 94 descriptions would load into every session. The user: "Yes, a few".
+Three project skills written from its useful parts, adapted to our script-built models, glb export and phone budgets:
+`.claude/skills/creature-model` (references first, anatomy, forms fused into one skin, stills beside the old version),
+`.claude/skills/model-budget` (measured budgets: heroes 19k-36k triangles, showpiece creatures 119k-169k and 2-5 MB, the fix for
+each kind of weight, before-and-after without losing the silhouette, a glb measuring script), `.claude/skills/model-check` (scale,
+facing per reader, normals, floating parts, pictures in the game's camera beside the line-up, a READY / NOT READY verdict). Notice
+and license: `.claude/skills/THIRD_PARTY.md`. Seen: the three showpiece creatures are two to five times the budget the new skill sets.
+
 ## NOT live: a deploy needs its own request (`npm run cf:deploy`); PROTOCOL 20 makes open tabs reload. The live game is the
 ## 2026-11-16 version.
 
