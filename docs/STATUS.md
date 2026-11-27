@@ -24,6 +24,12 @@ and license: `.claude/skills/THIRD_PARTY.md`. Seen: the three showpiece creature
   file vertices), plates, lids and eyeball coarser. Both export with meshopt; `src/showpiece/stage3d.ts` decodes it. Checked: stills
   before and after (`docs/showpiece/creatures-lighter.jpg`), the three pieces (tide, jade, scarlet) drawn frame by frame with
   `pipeline/tools/showpiece-shots.py`, loading in the page with no console errors.
+- **Done (2026-11-27): a gallery of every model** (the user: "lets look at all the models we did"). `docs/models/gallery.html`, one
+  self-contained page: 238 models (all of public/models but the animation pack and the borrowed wielder), grouped, each drawn from the
+  front three-quarter with its triangles, file size and materials, a yellow frame on the 15 over the model-budget skill's budgets
+  (8 heroes and 4 Climb people at 30k to 37k triangles; the three showpiece creatures at 61k to 69k). Remake it:
+  `D:/blender/blender.exe --background --factory-startup --python pipeline/tools/models-gallery.py -- <thumbs>` (about 12 min, skips
+  pictures already drawn), then `python -I pipeline/tools/models-gallery-page.py <thumbs>`.
 
 ## NOT live: a deploy needs its own request (`npm run cf:deploy`); PROTOCOL 20 makes open tabs reload. The live game is the
 ## 2026-11-16 version.
