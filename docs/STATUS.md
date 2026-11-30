@@ -5,6 +5,24 @@
 
 ## Pushed 2026-11-23: GitHub main is 6740d0ab (everything up to the Climb's crossings: camps, places' ground, roads, rooms, HUD).
 
+## Stylized effect layers from vfx.lab, one sample spell (2026-11-30): committed, NOT pushed; tool page only; WAITING on the user's look
+
+The user shared github.com/spellbound-labs/vfx.lab (a browser effect editor, MIT) and asked whether it is good research. Verdict:
+take three parts, not the editor (old three.js r128, data-driven layers instead of our code spells, its "looks" and very bright
+defaults go against the art bible). Ported to TypeScript in `src/effects/stylized/` (licence `LICENSE-vfxlab` beside it):
+- `SurfaceMesh`: rings, discs, columns, domes, spikes drawn with one shader: a moving noise cut by a dissolve threshold (burns
+  away), stepped into flat bands, lit edge, white core, colour from a drawn gradient (ramp: half-float, colours stored linear);
+- `Ribbon`: trails, slashes, beams, lightning along a `PathData` (an arc baked into a float texture);
+- `GpuParticles`: every frame a pure function of time on the GPU, drawn size/alpha curves, 18 sprite shapes; not an `Emitter`.
+Sample: `starbreaker lance (stylized)` (`src/spells/targeted/starbreakerLanceStylized.ts`), the reference spell rebuilt with them,
+same timeline, hit, telegraph and camera; the original stays as the agents' reference. selfTest ok for both. Sheet and clip:
+`docs/spells/stylized/starbreaker-before-after.jpg` / `.mp4` (made with `pipeline/tools/pair-sheet.js` + the frame sink).
+First take whited out at the impact (their intensities); toned down to about the old spell's brightness, still white at the
+centre for ~0.2 s. Frame cost measured in the tool page on this PC (1024x768): render about the same as the old one (one moment,
+column + rings, ~1 ms more); the effect's own per-frame CPU work 0.02 ms vs 0.06-0.1 ms. NOT measured on the phone profile
+(`perf.py` times game scenes, not tool spells).
+Next, on the user's word: use the layers in more spells (or a hero's kit), or leave them as a tool sample.
+
 ## Blender skills taken in (2026-11-27), committed, NOT pushed
 
 The user asked whether the blender-skills pack (github.com/arjun988/blender-skills, 94 skills, MIT) is good for us. Not as a whole:

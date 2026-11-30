@@ -1,5 +1,6 @@
 import type { EffectModule } from '../../effects/types';
 import { starbreakerLanceModule } from './starbreakerLance';
+import { starbreakerLanceStylizedModule } from './starbreakerLanceStylized';
 import { glacialRicochetModule } from './glacialRicochet';
 import { cataclysmSigilModule } from './cataclysmSigil';
 import { abyssalGazeModule } from './abyssalGaze';
@@ -149,6 +150,7 @@ import { spells as scarletSheathSpells } from '../../heroes/sheath/fight';
  */
 export const targetedModules: EffectModule[] = [
   starbreakerLanceModule,
+  starbreakerLanceStylizedModule,
   glacialRicochetModule,
   cataclysmSigilModule,
   abyssalGazeModule,
