@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stylized spells</title>
+<style>
+  :root { --bg: #14121c; --card: #1e1b29; --text: #ece8f4; --dim: #a59fb6; --line: #2f2a40; --accent: #8fd0ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1160px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .lead { color: var(--dim); margin: 0 0 24px; max-width: 760px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  nav a { color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: 13px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 26px; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  .what { color: var(--dim); margin: 0 0 12px; }
+  ul { margin: 0 0 14px; padding-left: 20px; }
+  video, img { width: 100%; display: block; border-radius: 8px; background: #000; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--accent); }
+  .lbl { display: flex; justify-content: space-between; color: var(--dim); font-size: 12px; margin: 10px 2px 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Six spells, old and new</h1>
+  <p class="lead">Each spell is shown twice, at the same moments, aimed at the same target from the same camera: the old version on the left, the new stylized one on the right. Only the look changed. Hits, damage, timing and targeting are the same, and both versions pass the tool's self-test. The new versions are separate spells on the tool page, with "(stylized)" after the name. Nothing in the game has changed.</p>
+  <nav>
+    <a href="#starbreaker">Starbreaker Lance</a><a href="#glacial">Glacial Ricochet</a><a href="#cataclysm">Cataclysm Sigil</a>
+    <a href="#abyssal">Abyssal Gaze</a><a href="#tempest">Tempest Lattice</a><a href="#ember">Ember Comet</a>
+  </nav>
+
+  <section id="starbreaker">
+    <h2>Starbreaker Lance</h2>
+    <p class="what">Frost spear thrown at one enemy. This is the first sample, from earlier.</p>
+    <ul><li>Detailed magic circles under the caster and the target.</li><li>A comet trail that burns away from the tail.</li><li>Spikes, a broken-edged shockwave, a dark scorch.</li></ul>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="starbreaker-before-after.mp4" controls loop muted playsinline></video>
+    <details><summary>Still frames</summary><img src="starbreaker-before-after.jpg" alt="Starbreaker Lance, old and new, seven moments"></details>
+  </section>
+
+  <section id="glacial">
+    <h2>Glacial Ricochet</h2>
+    <p class="what">An ice orb that bounces from enemy to enemy.</p>
+    <ul><li>Frost sigils and a crystal ring at every hit, with ice blades from the ground.</li><li>A trail that breaks up behind each bounce, and a short lightning tether just before each landing.</li><li>A dark frost scorch under each enemy. The last hit is bigger, with a light column.</li></ul>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="glacial-ricochet-before-after.mp4" controls loop muted playsinline></video>
+    <details><summary>Still frames</summary><img src="glacial-ricochet-before-after.jpg" alt="Glacial Ricochet, old and new, seven moments"></details>
+  </section>
+
+  <section id="cataclysm">
+    <h2>Cataclysm Sigil</h2>
+    <p class="what">A great sigil on the ground, a meteor from the sky, and four smaller ones after it.</p>
+    <ul><li>Three sigil circles turning against each other, a fourth in the sky that the meteor falls out of.</li><li>Burning meteors with tails that burn away; a flame eruption and three shockwaves.</li><li>Fire veins in the ground that cool over a dark scorch.</li></ul>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="cataclysm-sigil-before-after.mp4" controls loop muted playsinline></video>
+    <details><summary>Still frames</summary><img src="cataclysm-sigil-before-after.jpg" alt="Cataclysm Sigil, old and new, seven moments"></details>
+  </section>
+
+  <section id="abyssal">
+    <h2>Abyssal Gaze</h2>
+    <p class="what">A void eye holds a beam on one enemy, then overloads.</p>
+    <ul><li>An eye with a turning iris and rune circles behind it.</li><li>A violet beam with a dark ink edge, two threads winding round it and small lightning arcs.</li><li>At the overload, a dark sphere collapses inside a violet rim, with two shockwaves.</li></ul>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="abyssal-gaze-before-after.mp4" controls loop muted playsinline></video>
+    <details><summary>Still frames</summary><img src="abyssal-gaze-before-after.jpg" alt="Abyssal Gaze, old and new, seven moments"></details>
+  </section>
+
+  <section id="tempest">
+    <h2>Tempest Lattice</h2>
+    <p class="what">Lightning chains between several enemies into a cage, then strikes them all at once.</p>
+    <ul><li>Jagged bolts with three branching strands and a thin white core.</li><li>A sigil circle under the cage and a turning mark on each enemy while it holds.</li><li>A bolt from the sky on each enemy at the end, with spike stars and two shockwaves.</li></ul>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="tempest-lattice-before-after.mp4" controls loop muted playsinline></video>
+    <details><summary>Still frames</summary><img src="tempest-lattice-before-after.jpg" alt="Tempest Lattice, old and new, seven moments"></details>
+  </section>
+
+  <section id="ember">
+    <h2>Ember Comet</h2>
+    <p class="what">Three burning comets drop on a spot on the ground.</p>
+    <ul><li>A sigil circle that closes in on the aim point.</li><li>Flame trails that burn away from the tail, and embers that fall as the comet comes down.</li><li>A burning shockwave, a molten crater that cools to dark red, and dark smoke.</li></ul>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="ember-comet-before-after.mp4" controls loop muted playsinline></video>
+    <details><summary>Still frames</summary><img src="ember-comet-before-after.jpg" alt="Ember Comet, old and new, seven moments"></details>
+  </section>
+</main>
+</body>
+</html>

@@ -2,13 +2,18 @@ import type { EffectModule } from '../../effects/types';
 import { starbreakerLanceModule } from './starbreakerLance';
 import { starbreakerLanceStylizedModule } from './starbreakerLanceStylized';
 import { glacialRicochetModule } from './glacialRicochet';
+import { glacialRicochetStylizedModule } from './glacialRicochetStylized';
 import { cataclysmSigilModule } from './cataclysmSigil';
+import { cataclysmSigilStylizedModule } from './cataclysmSigilStylized';
 import { abyssalGazeModule } from './abyssalGaze';
+import { abyssalGazeStylizedModule } from './abyssalGazeStylized';
 import { partsShowcaseModule } from './partsShowcase';
 import { tempestLatticeModule } from './tempestLattice';
+import { tempestLatticeStylizedModule } from './tempestLatticeStylized';
 import { galeBulletModule } from './galeBullet';
 import { cinderBowModule } from './cinderBow';
 import { emberCometModule } from './emberComet';
+import { emberCometStylizedModule } from './emberCometStylized';
 import { violetSeveranceModule } from './violetSeverance';
 import { jadeDragonAscensionModule } from './jadeDragonAscension';
 import { hundredLilyFrostModule } from './hundredLilyFrost';
@@ -152,13 +157,18 @@ export const targetedModules: EffectModule[] = [
   starbreakerLanceModule,
   starbreakerLanceStylizedModule,
   glacialRicochetModule,
+  glacialRicochetStylizedModule,
   cataclysmSigilModule,
+  cataclysmSigilStylizedModule,
   abyssalGazeModule,
+  abyssalGazeStylizedModule,
   partsShowcaseModule,
   tempestLatticeModule,
+  tempestLatticeStylizedModule,
   galeBulletModule,
   cinderBowModule,
   emberCometModule,
+  emberCometStylizedModule,
   violetSeveranceModule,
   jadeDragonAscensionModule,
   hundredLilyFrostModule,

@@ -5,7 +5,17 @@
 
 ## Pushed 2026-11-23: GitHub main is 6740d0ab (everything up to the Climb's crossings: camps, places' ground, roads, rooms, HUD).
 
-## Stylized effect layers from vfx.lab, one sample spell (2026-11-30): committed, NOT pushed; tool page only; WAITING on the user's look
+## Stylized effect layers from vfx.lab, six sample spells (2026-11-30): committed, NOT pushed; tool page only; WAITING on the user's look
+
+**Five more (2026-11-30, the user: "make like 5 more effect ... and make before and after").** Stylized versions beside the
+originals, same targeting, timing, hits, telegraphs and camera, only the look: `glacial ricochet`, `cataclysm sigil`, `abyssal
+gaze`, `tempest lattice`, `ember comet`, each `(stylized)` in `src/spells/targeted/<name>Stylized.ts` (registered in
+`targeted/index.ts` only, not the game). Each has one `TONE` table at the top (every layer's intensity, core, size). Written by five
+agents blind, then toned here after a first sheet (impacts whited out, abyssal beam white with loose helix loops, tempest bolts too
+smooth). selfTest ok for all ten, same hit counts as the originals, after a shuffle too. Page with the six clips and sheets:
+`docs/spells/stylized/index.html` (clips made with the new `pipeline/tools/pair-clip.js` + the frame sink; sheets with
+`pair-sheet.js`). Known: abyssal gaze has two dark layers (beam ink and the collapsing void sphere); glacial's last hit and ember's
+main hit are still white in the centre for a moment, about as the old ones; cataclysm's cooling cracks read a little salmon.
 
 The user shared github.com/spellbound-labs/vfx.lab (a browser effect editor, MIT) and asked whether it is good research. Verdict:
 take three parts, not the editor (old three.js r128, data-driven layers instead of our code spells, its "looks" and very bright
@@ -21,7 +31,7 @@ First take whited out at the impact (their intensities); toned down to about the
 centre for ~0.2 s. Frame cost measured in the tool page on this PC (1024x768): render about the same as the old one (one moment,
 column + rings, ~1 ms more); the effect's own per-frame CPU work 0.02 ms vs 0.06-0.1 ms. NOT measured on the phone profile
 (`perf.py` times game scenes, not tool spells).
-Next, on the user's word: use the layers in more spells (or a hero's kit), or leave them as a tool sample.
+Next, on the user's word: which of the six to keep, tone further, or carry into the game's spells (a hero's kit).
 
 ## Blender skills taken in (2026-11-27), committed, NOT pushed
 
