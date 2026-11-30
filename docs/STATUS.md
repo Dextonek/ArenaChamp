@@ -14,8 +14,13 @@ gaze`, `tempest lattice`, `ember comet`, each `(stylized)` in `src/spells/target
 agents blind, then toned here after a first sheet (impacts whited out, abyssal beam white with loose helix loops, tempest bolts too
 smooth). selfTest ok for all ten, same hit counts as the originals, after a shuffle too. Page with the six clips and sheets:
 `docs/spells/stylized/index.html` (clips made with the new `pipeline/tools/pair-clip.js` + the frame sink; sheets with
-`pair-sheet.js`). Known: abyssal gaze has two dark layers (beam ink and the collapsing void sphere); glacial's last hit and ember's
-main hit are still white in the centre for a moment, about as the old ones; cataclysm's cooling cracks read a little salmon.
+`pair-sheet.js`). Second toning pass (the user: "Tone the weak ones"): the spike/burst stars' gradients started at the white
+core colour (now hot -> body); glacial's kept ice crown flared to emissive 1.6 at each hit (now 0.7, the layers carry the flash);
+abyssal's beam ink is a deep violet glow, so the void sphere is its one dark layer, and its helix stays a tight coil; cataclysm's
+cracks cool through dark red. What was white was found by hiding each layer and counting white pixels (note: the post's impact
+flash, driven by shake jumps, decays in wall-clock time, so a frame read right after a scrub is brighter than in play).
+`docs/spells/stylized/tone-pass.jpg` shows each weak moment before and after. Still: the abyssal target's eye slit reads white at
+the overload's flash, as the old one does.
 
 The user shared github.com/spellbound-labs/vfx.lab (a browser effect editor, MIT) and asked whether it is good research. Verdict:
 take three parts, not the editor (old three.js r128, data-driven layers instead of our code spells, its "looks" and very bright

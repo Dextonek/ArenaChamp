@@ -11,7 +11,7 @@ import { defaultAbyssalGaze, type AbyssalGazeSettings } from './abyssalGaze';
  * second version beside `abyssalGaze.ts`. Same timeline, ticks, overload, lift, telegraphs and camera; only the look:
  * - the eye is a shell of drifting void (rim light on a dark-edged sphere) with a sigil iris and a thin pale slit,
  *   two sigil seals standing behind it; the target wears the same eye, turned back toward the caster;
- * - the beam is a held ribbon: one dark ink sleeve (the only dark layer along the beam), a violet streaked sheath,
+ * - the beam is a held ribbon: a deep violet sleeve, a violet streaked sheath,
  *   a pale core, two helix strands and a forked, re-rolling arc bundle, with motes streaming along it;
  * - the overload is a small dome, a rim-lit shell, two shockwaves, a star of spikes, a ground sigil, a faint
  *   column and sparks; the void sphere that collapses is dark with a violet rim framing it, then pops (sparks).
@@ -29,12 +29,12 @@ const VOID = { core: '#f4e8ff', lilac: '#dcc2ff', body: '#a05aff', deep: '#6a2ac
 
 /** Every layer's strength in one place (intensity, white core, size multiplier). Tone here. */
 const TONE = {
-  ink: { intensity: 1, alpha: 0.6, size: 5.6 },
+  ink: { intensity: 0.45, alpha: 0.6, size: 5.6 },
   sheath: { intensity: 0.6, core: 0, size: 3.4 },
-  beamCore: { intensity: 0.75, core: 0.12, size: 1.0 },
-  helixA: { intensity: 0.6, core: 0, size: 0.09 },
-  helixB: { intensity: 0.55, core: 0, size: 0.08 },
-  arcs: { intensity: 0.85, core: 0.15, size: 0.07 },
+  beamCore: { intensity: 0.65, core: 0.08, size: 1.0 },
+  helixA: { intensity: 0.42, core: 0, size: 0.08 },
+  helixB: { intensity: 0.38, core: 0, size: 0.07 },
+  arcs: { intensity: 0.6, core: 0.05, size: 0.06 },
   eyeShell: { intensity: 0.75, core: 0, size: 1.15 },
   iris: { intensity: 0.7, core: 0, size: 0.95 },
   slit: { intensity: 0.6, core: 0.1 },
@@ -42,7 +42,7 @@ const TONE = {
   runeB: { intensity: 0.5, size: 1.65 },
   muzzle: { intensity: 0.45, core: 0.15 },
   tgtShell: { intensity: 0.7, core: 0, size: 0.6 },
-  tgtSlit: { intensity: 0.5, core: 0.1 },
+  tgtSlit: { intensity: 0.3, core: 0 },
   ground: { intensity: 0.75, size: 1.3 },
   flash: { intensity: 0.35, core: 0.1 },
   shell: { intensity: 0.55, core: 0 },
@@ -52,7 +52,7 @@ const TONE = {
   implode: { alpha: 0.85, size: 2.4 },
   implodeRim: { intensity: 0.9, core: 0 },
   rune: { intensity: 0.6, size: 2.6 },
-  column: { intensity: 0.4, core: 0 },
+  column: { intensity: 0.22, core: 0 },
   suck: { intensity: 1.0 },
   wisps: { intensity: 0.9 },
   chSparks: { intensity: 0.8 },
@@ -171,8 +171,8 @@ export class AbyssalGazeStylized implements Effect {
     this.ink = rb({
       mode: 'full', face: 'camera', width: 1, sizeCurve: cv(0, 0.6, 0.1, 1, 0.85, 1, 1, 0.5), noise: 'clouds', tile: [5, 1.5],
       scroll: [-1.2, 0.3], contrast: 1.6, cut: 0.15, fill: 0.55, soft: 0.1, core: 0, edgeBoost: 0, edgePow: 1.4,
-      gradMap: 'noise', additive: 0, alpha: T.ink.alpha, intensity: T.ink.intensity, tailErode: 0,
-    }, () => gr('#07020f', VOID.dark, '#2a1050'));
+      gradMap: 'noise', additive: 1, alpha: T.ink.alpha, intensity: T.ink.intensity, tailErode: 0,
+    }, () => gr(VOID.dark, '#2a1050', VOID.deep));
     this.sheath = rb({
       mode: 'full', face: 'camera', width: 1, sizeCurve: cv(0, 0.5, 0.1, 1, 1, 1), noise: 'streaks', tile: [9, 1],
       scroll: [-5, 0], contrast: 1.5, cut: 0.2, fill: 0.3, soft: 0.06, edgeBoost: 0.7, core: T.sheath.core, edgePow: 1.3,
@@ -192,7 +192,7 @@ export class AbyssalGazeStylized implements Effect {
       mode: 'full', face: 'camera', width: T.helixB.size, sizeCurve: cv(0, 0.4, 0.1, 1, 1, 1), helixR: 0.5, helixTurns: 2,
       helixSpin: -7, pin: 0.5, noise: 'none', fill: 1, cut: 0, core: T.helixB.core, edgePow: 1.6, gradMap: 'life',
       intensity: T.helixB.intensity, tailErode: 0,
-    }, () => gr('#cfeeff', VOID.accent));
+    }, () => gr(VOID.accent, VOID.deep));
     this.arcs = rb({
       mode: 'full', face: 'camera', width: T.arcs.size, sizeCurve: cv(0, 0.5, 0.1, 1, 1, 1), strands: 3, strandVar: 0.3,
       jitAmp: 0.15, jitFreq: 5, jitRate: 20, pin: 1, noise: 'none', fill: 1, cut: 0, core: T.arcs.core, coreThr: 0.4,
@@ -235,7 +235,7 @@ export class AbyssalGazeStylized implements Effect {
     this.tgtSlit = sm({
       prim: 'disc', size: unit, sizeCurve: flat, noise: 'none', fill: 1, cut: 0, soft: 0.1, core: T.tgtSlit.core, coreThr: 0.3,
       gradMap: 'life', fadeV0: 0, fadeV1: 0.5, intensity: T.tgtSlit.intensity,
-    }, () => gr(VOID.lilac, VOID.core));
+    }, () => gr(VOID.body, VOID.lilac));
     this.ground = sm({
       prim: 'ring', inner: 0.78, size: unit, sizeCurve: flat, spin: 60, noise: 'sigil', tile: [8, 1], scroll: [0, 0],
       fill: 0.05, cut: 0.1, soft: 0.08, core: 0, gradMap: 'life', fadeV0: 0.1, fadeV1: 0.2, intensity: T.ground.intensity,
@@ -267,7 +267,7 @@ export class AbyssalGazeStylized implements Effect {
       sizeCurve: cv(0, 0.1, 0.25, 0.9, 1, 1.1), visCurve: cv(0, 1, 0.3, 1, 1, 0), noise: 'none', fill: 1, cut: 0,
       core: TONE.spikes.core, coreThr: 0.2, gradMap: 'v', fadeV0: 0, fadeV1: 0.6, intensity: TONE.spikes.intensity,
     }, (c) => gr(VOID.lilac, c, VOID.deep));
-    // The one dark layer at the target: a void sphere that collapses; the rim light frames it.
+    // The one dark layer of the spell: a void sphere that collapses; the rim light frames it.
     this.implode = sm({
       prim: 'sphere', start: 0, dur: 0.3, size: [TONE.implode.size, TONE.implode.size, TONE.implode.size],
       sizeCurve: cv(0, 1, 1, 0.15), visCurve: cv(0, 1, 0.85, 1, 1, 0), noise: 'clouds', tile: [3, 2], scroll: [0.5, 0.8],
@@ -546,7 +546,7 @@ export class AbyssalGazeStylized implements Effect {
       r.mat.uniforms.uTo.value = to1;
       if (beamOn) r.update(t); else r.hide();
     }
-    const helixR = coreHalf * 1.25 + 0.1;
+    const helixR = Math.min(0.42, coreHalf * 1.25 + 0.1); // stays a tight coil when the beam swells
     const turns = Math.max(0.5, fullLen * reach * 4 / (Math.PI * 2));
     widthOf(this.ink, coreHalf * T.ink.size + 0.2);
     widthOf(this.sheath, coreHalf * T.sheath.size);

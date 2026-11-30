@@ -47,7 +47,7 @@ const TONE = {
   mark: { intensity: 0.65, core: 0, size: 1.5 },
   scorch: { intensity: 1.0, core: 0, size: 1.0 },
   strike: { intensity: 0.8, core: 0.1, size: 0.45 },
-  star: { intensity: 0.4, core: 0.1, size: 3.0 },
+  star: { intensity: 0.4, core: 0, size: 3.0 },
   sparks: { intensity: 0.7, core: 0.15, size: 0.07 },
   shockA: { intensity: 0.85, core: 0.15, size: R_MAX * 0.65 },
   shockB: { intensity: 0.75, core: 0.15, size: R_MAX * 0.5 },
@@ -239,7 +239,7 @@ export class TempestLatticeStylized implements Effect {
       const arrStar = new SurfaceMesh({
         prim: 'spikes', inner: 0.1, spikes: 14, seed: 20 + i, start: 0, dur: 0.2, size: [T.arrStar.size, T.arrStar.size, T.arrStar.size],
         sizeCurve: cv(0, 0.2, 0.3, 1, 1, 1.05), visCurve: cv(0, 1, 0.3, 1, 1, 0), noise: 'none', fill: 1, cut: 0,
-        core: T.arrStar.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(TH.core, TH.hot, TH.accent), fadeV0: 0, fadeV1: 0.6,
+        core: T.arrStar.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(TH.hot, TH.accent, TH.accent), fadeV0: 0, fadeV1: 0.6,
         intensity: T.arrStar.intensity,
       });
       const mark = new SurfaceMesh({
@@ -258,7 +258,7 @@ export class TempestLatticeStylized implements Effect {
       const star = new SurfaceMesh({
         prim: 'spikes', inner: 0.1, spikes: 30, seed: 4 + i, start: 0, dur: 0.3, size: [T.star.size, T.star.size, T.star.size],
         sizeCurve: cv(0, 0.1, 0.25, 0.9, 1, 1.1), visCurve: cv(0, 1, 0.3, 1, 1, 0), noise: 'none', fill: 1, cut: 0,
-        core: T.star.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(TH.core, TH.hot, TH.accent), fadeV0: 0, fadeV1: 0.6,
+        core: T.star.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(TH.hot, TH.accent, TH.accent), fadeV0: 0, fadeV1: 0.6,
         intensity: T.star.intensity,
       });
       const spark = new GpuParticles({

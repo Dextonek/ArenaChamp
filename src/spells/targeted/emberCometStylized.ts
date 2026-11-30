@@ -34,10 +34,10 @@ const TONE = {
   front: { intensity: 0.8, core: 0.1, size: 1.3 }, // x rock radius
   fallEmbers: { intensity: 0.9, core: 0, size: 1 },
   dome: { intensity: 0.3, core: 0.05, size: 1.6 },
-  spikes: { intensity: 0.45, core: 0.08, size: 4.5 },
+  spikes: { intensity: 0.4, core: 0, size: 4.5 },
   shock: { intensity: 0.85, core: 0.15, size: 9 },
   molten: { intensity: 0.7, core: 0, size: 4.4 },
-  column: { intensity: 0.32, core: 0, size: 1.3 },
+  column: { intensity: 0.24, core: 0, size: 1.3 },
   sparks: { intensity: 0.7, core: 0.15, size: 1 },
   embers: { intensity: 0.9, core: 0, size: 1 },
   smoke: { intensity: 1.0, core: 0, size: 1.5 }, // the one dark, normal-blended layer
@@ -286,7 +286,7 @@ export class EmberCometStylized implements Effect {
         prim: 'spikes', inner: 0.1, spikes: i === 0 ? 34 : 20, seed: 4 + i, start: hit, dur: 0.3,
         size: [T.spikes.size * k, T.spikes.size * k, T.spikes.size * k], sizeCurve: cv(0, 0.1, 0.25, 0.9, 1, 1.1),
         visCurve: cv(0, 1, 0.3, 1, 1, 0), noise: 'none', fill: 1, cut: 0, core: T.spikes.core, coreThr: 0.2, edgeBoost: 0,
-        gradMap: 'v', grad: gr(FIRE.core, FIRE.hot, FIRE.body), fadeV0: 0, fadeV1: 0.6, intensity: T.spikes.intensity,
+        gradMap: 'v', grad: gr(FIRE.hot, FIRE.body, FIRE.red), fadeV0: 0, fadeV1: 0.6, intensity: T.spikes.intensity,
       });
       const shock = new SurfaceMesh({
         prim: 'ring', inner: 0.8, start: hit, dur: i === 0 ? 0.6 : 0.45, size: [T.shock.size * k, 1, T.shock.size * k],

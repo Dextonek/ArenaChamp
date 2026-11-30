@@ -37,13 +37,13 @@ const TONE = {
   tether: { intensity: 1.0, core: 0.3, size: 0.18 },
   sigil: { intensity: 0.8, core: 0, size: 3.0 },
   ring: { intensity: 0.8, core: 0.15, size: 4.2 },
-  dome: { intensity: 0.35, core: 0.1, size: 0.8 },
-  crystals: { intensity: 0.5, core: 0.1, size: 2.6 },
+  dome: { intensity: 0.28, core: 0.05, size: 0.8 },
+  crystals: { intensity: 0.4, core: 0, size: 2.6 },
   scorch: { intensity: 1.0, core: 0, size: 2.4 },
-  sparks: { intensity: 0.7, core: 0.2, size: 0.09 },
+  sparks: { intensity: 0.6, core: 0.1, size: 0.09 },
   shards: { intensity: 0.85, core: 0.15, size: 0.2 },
-  finalDome: { intensity: 0.35, core: 0.1, size: 1.5 },
-  finalStar: { intensity: 0.45, core: 0.1, size: 3.4 },
+  finalDome: { intensity: 0.28, core: 0.05, size: 1.4 },
+  finalStar: { intensity: 0.4, core: 0, size: 3.4 },
   finalShock: { intensity: 0.8, core: 0.2, size: 8.5 },
   finalColumn: { intensity: 0.35, core: 0, size: 8 },
 };
@@ -256,7 +256,7 @@ export class GlacialRicochetStylized implements Effect {
       const crystals = new SurfaceMesh({
         prim: 'burst', inner: 0.15, spikes: 22, seed: 4 + h, size: [T.crystals.size, T.crystals.size, T.crystals.size],
         sizeCurve: cv(0, 0.15, 0.2, 1, 1, 1.1), visCurve: cv(0, 1, 0.35, 1, 1, 0), noise: 'none', fill: 1, cut: 0,
-        core: T.crystals.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(FROST.core, FROST.hot, FROST.body),
+        core: T.crystals.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(FROST.hot, FROST.body, FROST.body),
         fadeV0: 0, fadeV1: 0.5, intensity: T.crystals.intensity,
       });
       // The one dark layer: a frosty scorch, normal-blended, so the bright hits have something to read against.
@@ -291,7 +291,7 @@ export class GlacialRicochetStylized implements Effect {
     this.finalStar = new SurfaceMesh({
       prim: 'spikes', inner: 0.1, spikes: 34, seed: 4, dur: 0.3, size: [T.finalStar.size, T.finalStar.size, T.finalStar.size],
       sizeCurve: cv(0, 0.1, 0.25, 0.9, 1, 1.1), visCurve: cv(0, 1, 0.3, 1, 1, 0), noise: 'none', fill: 1, cut: 0,
-      core: T.finalStar.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(FROST.core, FROST.hot, FROST.body),
+      core: T.finalStar.core, coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(FROST.hot, FROST.body, FROST.body),
       fadeV0: 0, fadeV1: 0.6, intensity: T.finalStar.intensity,
     });
     this.finalShock = new SurfaceMesh({
@@ -545,7 +545,7 @@ export class GlacialRicochetStylized implements Effect {
     else this.orbAura.update(t);
 
     // --- Spike crowns: a tall centre spike plus a ring of shorter ones at each landing, sinking at the end. ---
-    this.spikeMat.emissiveIntensity = 0.4 + 1.2 * Math.exp(-(t - this.lastHitT) * 6);
+    this.spikeMat.emissiveIntensity = 0.25 + 0.45 * Math.exp(-(t - this.lastHitT) * 6); // the stylized layers carry the flash
     const m = new THREE.Matrix4();
     const sc = new THREE.Vector3();
     for (let h = 0; h < MAX_TARGETS; h++) {
@@ -563,7 +563,7 @@ export class GlacialRicochetStylized implements Effect {
     }
     this.spikeMesh.instanceMatrix.needsUpdate = true;
 
-    if (this.hitsDone >= n && n > 0) this.shardMat.emissiveIntensity = 0.4 + 0.6 * Math.exp(-after * 2);
+    if (this.hitsDone >= n && n > 0) this.shardMat.emissiveIntensity = 0.3 + 0.3 * Math.exp(-after * 2);
 
     // Camera shake: a kick per hit, decaying quickly.
     this.shake = this.hitShake * Math.exp(-(t - this.lastHitT) * 8);

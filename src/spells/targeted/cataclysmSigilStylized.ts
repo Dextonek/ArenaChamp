@@ -44,15 +44,15 @@ const TONE = {
   satSeal: { intensity: 0.55, core: 0, size: SAT_RADIUS * 1.05 },
   satRim: { intensity: 0.75, core: 0.05, size: SAT_RADIUS * 1.08 },
   shell: { intensity: 0.7, core: 0.1, size: 1.35 },
-  tail: { intensity: 0.8, core: 0.2, width: 2.4 },
+  tail: { intensity: 0.75, core: 0.08, width: 2.4 },
   tailEdge: { intensity: 0.9, core: 0.2, width: 0.16 },
-  column: { intensity: 0.3, core: 0, size: 1.5, height: 45 },
-  flash: { intensity: 0.35, core: 0.1, size: 2.4, dur: 0.18 },
+  column: { intensity: 0.22, core: 0, size: 1.5, height: 45 },
+  flash: { intensity: 0.25, core: 0.05, size: 2.4, dur: 0.18 },
   spikes: { intensity: 0.45, core: 0.1, size: 7 },
   shockA: { intensity: 0.75, core: 0.1, size: 20 },
   shockB: { intensity: 0.75, core: 0.1, size: 15 },
   shockC: { intensity: 0.7, core: 0, size: 11 },
-  erupt: { intensity: 0.32, core: 0, size: 2.6, height: 15 },
+  erupt: { intensity: 0.26, core: 0, size: 2.6, height: 15 },
   crack: { intensity: 0.45, core: 0, size: MAIN_RADIUS * 1.1 },
   satShock: { intensity: 0.7, core: 0.1, size: 7 },
   satFlame: { intensity: 0.4, core: 0, size: 1.0, height: 5 },
@@ -278,8 +278,8 @@ export class CataclysmSigilStylized implements Effect {
     // The crack and the scorch: veins of fire in the ground that cool, over the only dark layer.
     this.crack = new SurfaceMesh({
       prim: 'disc', start: I, dur: 3, size: [T.crack.size, 1, T.crack.size], sizeCurve: cv(0, 0.5, 0.15, 1, 1, 1.02),
-      visCurve: cv(0, 1, 0.5, 0.85, 1, 0), noise: 'flames', tile: [14, 3], scroll: [0, 0], contrast: 1.8, cut: 0.66, fill: 0, soft: 0.06,
-      edgeBoost: 1.1, core: T.crack.core, coreThr: 0.8, gradMap: 'life', grad: gr(FIRE.hot, FIRE.body, FIRE.dark), fadeV0: 0, fadeV1: 0.08,
+      visCurve: cv(0, 1, 0.5, 0.85, 1, 0), noise: 'flames', tile: [14, 3], scroll: [0, 0], contrast: 1.8, cut: 0.72, fill: 0, soft: 0.06,
+      edgeBoost: 1.1, core: T.crack.core, coreThr: 0.8, gradMap: 'life', grad: gr(0, FIRE.hot, 0.25, '#e0400e', 0.6, '#8a1a08', 1, FIRE.dark), fadeV0: 0, fadeV1: 0.08,
       intensity: T.crack.intensity,
     });
     this.scorch = new SurfaceMesh({
@@ -298,7 +298,7 @@ export class CataclysmSigilStylized implements Effect {
     this.spikes = new SurfaceMesh({
       prim: 'spikes', inner: 0.1, spikes: 40, seed: 6, start: I, dur: 0.3, size: [T.spikes.size, T.spikes.size, T.spikes.size],
       sizeCurve: cv(0, 0.1, 0.25, 0.9, 1, 1.1), visCurve: cv(0, 1, 0.3, 1, 1, 0), noise: 'none', fill: 1, cut: 0, core: T.spikes.core,
-      coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(FIRE.core, FIRE.hot, FIRE.body), fadeV0: 0, fadeV1: 0.6, intensity: T.spikes.intensity,
+      coreThr: 0.2, edgeBoost: 0, gradMap: 'v', grad: gr(FIRE.hot, FIRE.body, FIRE.body), fadeV0: 0, fadeV1: 0.6, intensity: T.spikes.intensity,
     });
     const shock = (prim: { size: number; intensity: number; core: number }, delay: number, dur: number, inner: number, grad: ReturnType<typeof gr>, noise: 'clouds' | 'cells') =>
       new SurfaceMesh({
