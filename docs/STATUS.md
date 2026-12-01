@@ -3,9 +3,9 @@
 
 
 
-## Pushed 2026-11-23: GitHub main is 6740d0ab (everything up to the Climb's crossings: camps, places' ground, roads, rooms, HUD).
+## Pushed 2026-12-01: GitHub main is 3a05e920 (up to Isolde's stylized look and the vfx.lab notes). NOT deployed: the live game still has the old Isolde, no stylized layers, no showpiece/model-budget changes since 6740d0ab.
 
-## Isolde in the stylized look, the first game hero (2026-12-01): committed, NOT pushed, NOT live; WAITING on the user's look
+## Isolde in the stylized look, the first game hero (2026-12-01): pushed, NOT live; WAITING on the user's look
 
 The user, asked whether to bring the stylized look into the game: "Yes, pick a hero". Isolde (frost: the best-toned samples).
 - Her pieces: `src/heroes/frost/stylized.ts` (`FrostGather`, `FrostTrail`, `FrostBurst`, `BurstPool`, her palette `FS`). Each of
@@ -33,7 +33,7 @@ The user, asked whether to bring the stylized look into the game: "Yes, pick a h
   no: flip `defaultLook` in `look.ts` to 'classic' and take out the change-log item.
 - Next, on the user's word: keep the look (then push and deploy on request), tone it, or the next hero.
 
-## Stylized effect layers from vfx.lab, six sample spells (2026-11-30): committed, NOT pushed; tool page only; WAITING on the user's look
+## Stylized effect layers from vfx.lab, six sample spells (2026-11-30): pushed; tool page only; WAITING on the user's look
 
 **Five more (2026-11-30, the user: "make like 5 more effect ... and make before and after").** Stylized versions beside the
 originals, same targeting, timing, hits, telegraphs and camera, only the look: `glacial ricochet`, `cataclysm sigil`, `abyssal
