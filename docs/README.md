@@ -80,6 +80,7 @@ the art direction and pipeline sections if you want to make new effects the way 
 | Page | What it answers |
 |---|---|
 | [Lessons](knowledge/lessons.md) | Technical gotchas and fixes (shaders, post passes, instancing, materials, the browser pane) |
+| [vfx.lab, the stylized layers](knowledge/vfx-lab.md) | What we took from github.com/spellbound-labs/vfx.lab (MIT) and why not the editor, how to use its three layers in a spell, the toning lessons, the six samples, Isolde in the new look and the `?fx=old` switch, the tools, and the steps for the next hero |
 | [Retargeting arms](knowledge/retargeting-arms.md) | How the animator's clips are fitted to our heroes: rest poses, foot and hand goals, keeping arms out of robes and bellies, with the sources |
 | [Glossary](knowledge/glossary.md) | The project's words: impact frame, telegraph, foil, dead beat, kit, lingering, ... |
 | [League kit design](knowledge/league-kit-design.md) | Why League's kits work: 14 principles, what its reworks fixed, how our 20 kits compare, a kit checklist and what to do first |
