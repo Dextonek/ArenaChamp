@@ -4,6 +4,8 @@ import { smoothstep, type Enemy } from '../../../effects/common';
 import { ShockRefraction, StarBurst, clearScreenFx, createScreenFx, impactFrameAt } from '../../../effects/parts';
 import { stillSees } from '../../../effects/channel';
 import { FROST, FROST_CSS, FrostBreath, IceCrystals, RimeSleeves, Snow } from '../parts';
+import { FrostBurst, FrostGather } from '../stylized';
+import { defaultLook, type Look } from '../../../effects/stylized/look';
 import { frameCast, type CastContext } from '../../../effects/targeting';
 import type { Effect, EffectModule } from '../../../effects/types';
 import { WINTER_BASE, WINTER_WIND } from '../trait';
@@ -21,10 +23,12 @@ import { WINTER_BASE, WINTER_WIND } from '../trait';
  */
 export interface WintersShatterSettings {
   damage: number;
+  /** The drawing: 'stylized' (the default) or the older 'classic' (`?fx=old`); the rules are the same. */
+  look: Look;
   loop: boolean;
 }
 
-export const defaultWintersShatter = (): WintersShatterSettings => ({ damage: WINTER_BASE, loop: false });
+export const defaultWintersShatter = (): WintersShatterSettings => ({ damage: WINTER_BASE, look: defaultLook(), loop: false });
 
 // Timeline (seconds).
 const HIT_T = WINTER_WIND;
@@ -65,6 +69,20 @@ export class WintersShatter implements Effect {
   private flare = new StarBurst({ points: 4, inner: 0.18, jitter: 0, color: FROST.hot, core: FROST.core, additive: false });
   private shock = new ShockRefraction({ facing: 'camera' });
   private groundShock = new ShockRefraction({ facing: 'ground' });
+  // The stylized look (`stylized.ts`): frost gathering in her fist through the wind-up, a frost sigil forming under them, then
+  // the strike's burst with a light column, and a second spray when the floor crystals break; all inside the 1.2 m ring.
+  private gather = new FrostGather({ size: 0.4, motes: 80, radius: 1.7, intensity: 0.75 });
+  private mark = new FrostBurst({
+    radius: MARK_R, ring: false, dome: false, blades: false, scorch: false, sparks: 0, glints: 0, linger: HIT_T + 0.9,
+    intensity: 0.85, seed: 21,
+  });
+  private strikeFx = new FrostBurst({
+    radius: MARK_R, sigil: false, star: true, starSize: 1.7, column: true, sparks: 110, glints: 30, linger: 1.0, intensity: 1.35,
+    seed: 23,
+  });
+  private breakFx = new FrostBurst({
+    radius: MARK_R, sigil: false, dome: false, blades: false, scorch: false, sparks: 60, glints: 24, intensity: 0.8, seed: 27,
+  });
 
   // Scratch.
   private v1 = new THREE.Vector3();
@@ -77,6 +95,7 @@ export class WintersShatter implements Effect {
     this.screen.impactColor.set(FROST.hot);
     this.screen.tint.set(FROST.dark);
     this.group.add(this.sleeves.mesh, this.crystals.mesh, this.breath.mesh, this.snow.mesh, this.pop.mesh, this.flare.mesh, this.shock.mesh, this.groundShock.mesh);
+    this.group.add(...this.mark.objects, ...this.strikeFx.objects, ...this.breakFx.objects, ...this.gather.objects);
     this.reset();
   }
 
@@ -109,6 +128,14 @@ export class WintersShatter implements Effect {
     // The fist: five crystals stand round her hand, pointing at the enemy, and close in through the wind-up.
     for (let i = 0; i < FIST; i++) this.fist.push(this.crystals.spike(this.hand, this.dir, 0.7, 0.14, 0.25, 0.03 * i));
     this.breath.blow(this.hand, this.dir, 2.4, 0.3);
+    if (this.styl) {
+      this.gather.fire(this.hand, 0, HIT_T);
+      this.mark.fire(this.foe, 0);
+    }
+  }
+
+  private get styl() {
+    return this.settings.look === 'stylized';
   }
 
   private reset() {
@@ -128,6 +155,10 @@ export class WintersShatter implements Effect {
     this.flare.set(this.foe, 1e-3, 0);
     this.shock.set(this.foe, 0, 0);
     this.groundShock.set(this.foe, 0, 0);
+    this.gather.hide();
+    this.mark.hide();
+    this.strikeFx.hide();
+    this.breakFx.hide();
   }
 
   private liveFoe() {
@@ -176,8 +207,19 @@ export class WintersShatter implements Effect {
       this.v1.copy(this.foe).setY(CHEST);
       this.snow.scatter(this.v1, 24, 4, 0.9);
       this.shake = Math.max(this.shake, 0.25);
+      if (this.styl) this.breakFx.fire(this.foe, t, CHEST);
     }
     this.layout(t);
+    if (this.styl) {
+      this.gather.move(this.hand);
+      this.mark.follow(this.foe);
+      this.strikeFx.follow(this.foe);
+      this.breakFx.follow(this.foe);
+      this.gather.update(t);
+      this.mark.update(t);
+      this.strikeFx.update(t);
+      this.breakFx.update(t);
+    }
     this.shake *= Math.exp(-dt * 9);
   }
 
@@ -195,6 +237,9 @@ export class WintersShatter implements Effect {
     this.v1.copy(this.foe).setY(CHEST);
     this.snow.scatter(this.v1, 14, 2.4, 0.8);
     this.shake = 0.06;
+    // No strike: the gathered frost and the sigil go out at once.
+    this.gather.hide();
+    this.mark.hide();
   }
 
   /** The strike: the fist shatters, the crystals stand up out of the floor round them, the hit lands on their live position. */
@@ -209,6 +254,7 @@ export class WintersShatter implements Effect {
     this.crystals.shards.burst(this.v2, 20, 6, 0.5, 0.22);
     this.snow.scatter(this.v2, 16, 3.4, 0.8);
     this.shake = 0.45;
+    if (this.styl) this.strikeFx.fire(this.foe, this.time, CHEST);
     if (!ctx || !this.target) return;
     ctx.hit(this.target, {
       damage: this.settings.damage, knock: 2.5, from: ctx.caster.group.position.clone(), color: FROST_CSS.hot, projectile: true,
@@ -238,7 +284,8 @@ export class WintersShatter implements Effect {
       this.sleeves.set(0, this.foe, 2.2, 0.85, smoothstep(k), 0.85);
       const pulse = 0.5 + 0.5 * Math.sin(t * 22);
       this.v1.copy(this.hand);
-      this.flare.set(this.v1, (0.2 + 0.7 * smoothstep(k)) * (0.85 + 0.15 * pulse), 0.9 * smoothstep(t / 0.1), t * 6);
+      if (this.styl) this.flare.set(this.v1, 1e-3, 0);
+      else this.flare.set(this.v1, (0.2 + 0.7 * smoothstep(k)) * (0.85 + 0.15 * pulse), 0.9 * smoothstep(t / 0.1), t * 6);
     } else if (this.fizzled) {
       const a = t - HIT_T;
       this.sleeves.set(0, this.foe, 2.2, 0.85, 1, 0.85 * (1 - smoothstep(a / 0.3)));
@@ -250,10 +297,16 @@ export class WintersShatter implements Effect {
       this.crystals.flare = 0;
       this.sleeves.set(0, this.foe, 2.2, 0.85, 1, 0.9 * (1 - smoothstep(a / 0.18)));
       const fp = StarBurst.pop(a, 0.03, 0.1);
-      this.flare.set(this.hand, 1.4 * fp.scale + 1e-3, fp.opacity, 0.4);
       const sp = StarBurst.pop(a, 0.0, 0.06);
       this.v1.copy(this.foe).setY(CHEST);
-      this.pop.set(this.v1, 2.0 * sp.scale + 1e-3, sp.opacity, 0.2);
+      // The stylized burst carries the flash: the old stars stay out.
+      if (this.styl) {
+        this.flare.set(this.hand, 1e-3, 0);
+        this.pop.set(this.v1, 1e-3, 0);
+      } else {
+        this.flare.set(this.hand, 1.4 * fp.scale + 1e-3, fp.opacity, 0.4);
+        this.pop.set(this.v1, 2.0 * sp.scale + 1e-3, sp.opacity, 0.2);
+      }
       const k = THREE.MathUtils.clamp(a / 0.35, 0, 1);
       this.shock.set(this.v1, 0.3 + 1.8 * k, 0.05 * (1 - k) * (1 - k));
       const gk = THREE.MathUtils.clamp(a / 0.5, 0, 1);
@@ -283,5 +336,6 @@ export const wintersShatterModule: EffectModule = {
     const s = (effect as WintersShatter).settings;
     f.add(s, 'loop');
     f.add(s, 'damage', 1, 200, 1);
+    f.add(s, 'look', ['stylized', 'classic']);
   },
 };

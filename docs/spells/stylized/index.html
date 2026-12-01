@@ -29,7 +29,36 @@
   <p class="lead">Each spell is shown twice, at the same moments, aimed at the same target from the same camera: the old version on the left, the new stylized one on the right. Only the look changed. Hits, damage, timing and targeting are the same, and both versions pass the tool's self-test. The new versions are separate spells on the tool page, with "(stylized)" after the name. Nothing in the game has changed.</p>
   <p class="lead">Second toning pass: the spike stars no longer start white, the ice crown and the beam threads are quieter, the cooling cracks are dark red, and Abyssal Gaze keeps a single dark layer. The picture below shows each weak moment before and after this pass.</p>
   <img src="tone-pass.jpg" alt="The weak moments before and after the second toning pass" style="margin-bottom:24px">
+  <section id="isolde">
+    <h2>In the game: Isolde, the Winter Warden</h2>
+    <p class="what">The first hero in the new look (2026-12-01). Filmed from the game's own camera (from above and behind), old on the left, new on the right. Her own ice stays (the crystals, the fern cracks, the rime on bodies, her breath); the new layers take the place of the pop stars, streaks and flashes around it. Everything that hits is the same code: same damage, timing and warning rings, and the fight simulator gives the same results (80 fights each look, inside the noise). The old look stays one switch away: <code>?fx=old</code> in the address.</p>
+    <ul>
+      <li>Icicle (Q): frost gathers at her hand, a frost trail runs behind the spear, ice glints where it pierces and where it sticks.</li>
+      <li>Shatter (the Icicle's recast): a frost sigil, a ring of crystal cells and ice blades inside its 2 m reach, then the sigil turning over a dark rime scorch.</li>
+      <li>Hoarfrost (W): a frost sigil forms on their feet during the warning, a broken frost line runs to them, a small burst at the bite.</li>
+      <li>Rime Armour (E): a pale shell of ice cells round her and a slow sigil under her for the 3 s, glints as it forms, shards when it ends.</li>
+      <li>Winter's Shatter (R): blue frost gathers in her fist, a sigil forms under them, then a star, a column of frost light and a second spray when the floor crystals break.</li>
+    </ul>
+    <p class="what">Cost on the phone profile (the Harbour duel with Isolde in it, two runs each): about the same frame time (old 29.9 / 33.4 ms, new 33.6 / 32.6 ms), 6 more draw calls while a layer shows, and no shader built in the middle of a fight.</p>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="isolde/q-icicle.mp4" controls loop muted playsinline></video>
+    <details><summary>Icicle, still frames</summary><img src="isolde/q-icicle.jpg" alt="Icicle, old and new"></details>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="isolde/q-shatter.mp4" controls loop muted playsinline></video>
+    <details><summary>Shatter, still frames</summary><img src="isolde/q-shatter.jpg" alt="Shatter, old and new"></details>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="isolde/w-hoarfrost.mp4" controls loop muted playsinline></video>
+    <details><summary>Hoarfrost, still frames</summary><img src="isolde/w-hoarfrost.jpg" alt="Hoarfrost, old and new"></details>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="isolde/e-rime-armour.mp4" controls loop muted playsinline></video>
+    <details><summary>Rime Armour, still frames</summary><img src="isolde/e-rime-armour.jpg" alt="Rime Armour, old and new"></details>
+    <div class="lbl"><span>OLD</span><span>NEW</span></div>
+    <video src="isolde/r-winters-shatter.mp4" controls loop muted playsinline></video>
+    <details><summary>Winter's Shatter, still frames</summary><img src="isolde/r-winters-shatter.jpg" alt="Winter's Shatter, old and new"></details>
+  </section>
+
   <nav>
+    <a href="#isolde">Isolde (in the game)</a>
     <a href="#starbreaker">Starbreaker Lance</a><a href="#glacial">Glacial Ricochet</a><a href="#cataclysm">Cataclysm Sigil</a>
     <a href="#abyssal">Abyssal Gaze</a><a href="#tempest">Tempest Lattice</a><a href="#ember">Ember Comet</a>
   </nav>

@@ -5,6 +5,30 @@
 
 ## Pushed 2026-11-23: GitHub main is 6740d0ab (everything up to the Climb's crossings: camps, places' ground, roads, rooms, HUD).
 
+## Isolde in the stylized look, the first game hero (2026-12-01): committed, NOT pushed, NOT live; WAITING on the user's look
+
+The user, asked whether to bring the stylized look into the game: "Yes, pick a hero". Isolde (frost: the best-toned samples).
+- Her pieces: `src/heroes/frost/stylized.ts` (`FrostGather`, `FrostTrail`, `FrostBurst`, `BurstPool`, her palette `FS`). Each of
+  her four spells has `settings.look` ('stylized' default, 'classic' with `?fx=old`, `src/effects/stylized/look.ts`; a global
+  `FX_LOOK` forces one for measuring) and a `look` dropdown on the tool page. Every new line sits behind `if (this.styl)`: hits,
+  projectiles, the icicle record, timings and telegraphs are the same code. Her own ice (IceCrystals, FrostFerns, RimeSleeves,
+  FrostBreath) stays; the pop stars, streaks and hand flares are hidden in the new look. Floor rings stay inside each hit's radius.
+- Checked: selfTest in both looks, same hits, after a shuffle too. Fight simulator, 80 fights each (`sim.py hero Isolde --browser
+  msedge`, new `--query fx=old`): new 30.0 % +-10.0, old 37.5 % +-10.6, damage by spell the same (she reads "weak" in both). Phone
+  profile, duel-harbour (Anka against Isolde), two runs each through heavy.py: old 29.9 / 33.4 ms median, new 33.6 / 32.6 ms;
+  calls 204 -> 210; the fight's print the same (d8b98583) once two fixes were in: `GpuParticles` now allocates its buffers and its
+  fallback path in the constructor (an empty geometry made the warm-up compile a different shader, built again at the first cast;
+  a texture made mid-fight drew a random number for its id and moved the fight's dice). Shaders linked after the warm-up in a CPU
+  duel: 9 in both looks (the 9 are older parts of the game).
+- `pipeline/rustfull/guard.py` lists Isolde's spell files (changed, look only: frost.rs needs nothing). The guard was already stale
+  for the engine and many heroes; not stamped.
+- Pictures and clips from the game camera: `docs/spells/stylized/isolde/`, on the page `docs/spells/stylized/index.html` (top).
+  New tools: `pipeline/tools/duel-look.js` (a CPU duel filmed through the game camera from a cast); `pair-sheet.js` and
+  `pair-clip.js` take per-column `settings`, `caster`, `game` (the game camera) and `camAt`. Notes on all of it:
+  `docs/knowledge/vfx-lab.md`. Change log item added (top release, not live) with `public/news/isolde-frost.jpg`.
+- Left: the Icicle's trail head glows at the moment it passes a body that flashes white from the hit (about 0.1 s).
+- Next, on the user's word: keep the look (then push and deploy on request), tone it, or the next hero.
+
 ## Stylized effect layers from vfx.lab, six sample spells (2026-11-30): committed, NOT pushed; tool page only; WAITING on the user's look
 
 **Five more (2026-11-30, the user: "make like 5 more effect ... and make before and after").** Stylized versions beside the

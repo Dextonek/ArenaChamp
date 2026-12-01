@@ -4,6 +4,8 @@ import { Emitter } from '../../../emitter';
 import { smoothstep } from '../../../effects/common';
 import { ShockRefraction, StarBurst } from '../../../effects/parts';
 import { FROST, FROST_CSS, FrostFerns, IceCrystals, IceStreak, Snow } from '../parts';
+import { BurstPool, FrostBurst, FrostGather, FrostTrail } from '../stylized';
+import { defaultLook, type Look } from '../../../effects/stylized/look';
 import { blocksSight } from '../../../obstacles';
 import type { TelegraphShape } from '../../../effects/telegraph';
 import { frameCast, type CastContext } from '../../../effects/targeting';
@@ -35,10 +37,12 @@ export interface IcicleSettings {
   shatterDamage: number;
   /** 'auto' reads the recast clock; 'icicle' / 'shatter' force a variant (the tool's play button). */
   mode: 'auto' | 'icicle' | 'shatter';
+  /** The drawing: 'stylized' (the default) or the older 'classic' (`?fx=old`); the rules are the same. */
+  look: Look;
   loop: boolean;
 }
 
-export const defaultIcicle = (): IcicleSettings => ({ damage: 42, shatterDamage: 26, mode: 'auto', loop: false });
+export const defaultIcicle = (): IcicleSettings => ({ damage: 42, shatterDamage: 26, mode: 'auto', look: defaultLook(), loop: false });
 
 // Timeline (seconds).
 const SHATTER_T = 0.15; // the standing icicle cracks, then bursts
@@ -102,6 +106,18 @@ export class Icicle implements Effect {
   private snow = new Snow({ max: 60 });
   private pop = new StarBurst({ points: 8, inner: 0.3, color: FROST.accent, core: FROST.core, additive: false });
   private shock = new ShockRefraction({ facing: 'ground' });
+  // The stylized look (`stylized.ts`): frost gathering at her hand, a trail that burns away behind the bolt, a small burst on
+  // each body it pierces and where it sticks, and the Shatter's burst, all inside the 2 m reach.
+  private gather = new FrostGather({ size: 0.3, motes: 40, radius: 1.0 });
+  private trail = new FrostTrail({ width: 0.85, len: 0.5, dust: 50, intensity: 1.1 });
+  private pierce = new BurstPool(3, {
+    radius: 1, sigil: false, ring: false, blades: false, dome: false, scorch: false, star: true, starSize: 0.75, sparks: 30,
+    glints: 12, intensity: 0.75, seed: 2,
+  });
+  private stick = new FrostBurst({
+    radius: 0.9, sigil: false, ring: false, dome: false, star: false, sparks: 26, glints: 10, linger: 0.9, intensity: 0.8, seed: 5,
+  });
+  private burstFx = new FrostBurst({ radius: SHATTER_RADIUS, star: true, sparks: 70, glints: 24, linger: 0.85, seed: 8 });
 
   // Scratch.
   private v1 = new THREE.Vector3();
@@ -112,6 +128,7 @@ export class Icicle implements Effect {
     this.settings = settings;
     this.ferns.renderOrder = 2;
     this.group.add(this.ferns.mesh, this.crystals.mesh, this.streak.mesh, this.snow.mesh, this.pop.mesh, this.shock.mesh);
+    this.group.add(...this.stick.objects, ...this.burstFx.objects, ...this.pierce.objects, ...this.trail.objects, ...this.gather.objects);
     this.reset();
   }
 
@@ -176,6 +193,11 @@ export class Icicle implements Effect {
     // The icicle forms at her hand and grows through the wind-up.
     this.hand(this.v1);
     this.flight = this.crystals.spike(this.v1, this.fwd, FLY_LEN, 0.26, ICICLE_WIND, 0);
+    if (this.styl) this.gather.fire(this.v1, 0, ICICLE_WIND);
+  }
+
+  private get styl() {
+    return this.settings.look === 'stylized';
   }
 
   private reset() {
@@ -192,6 +214,11 @@ export class Icicle implements Effect {
     this.streak.set(this.o, this.o, 0, 0);
     this.pop.set(this.o, 0, 0);
     this.shock.set(this.o, 0, 0);
+    this.gather.hide();
+    this.trail.hide();
+    this.pierce.hide();
+    this.stick.hide();
+    this.burstFx.hide();
   }
 
   /** Her hand: in front of her live position at chest height. */
@@ -231,6 +258,14 @@ export class Icicle implements Effect {
     if (this.shatter) this.updateShatter(this.time);
     else this.updateBolt(this.time, dt);
     this.drawPop();
+    if (this.styl) {
+      const t = this.time;
+      this.gather.update(t);
+      this.trail.update(t);
+      this.pierce.update(t);
+      this.stick.update(t);
+      this.burstFx.update(t);
+    }
     this.shake *= Math.exp(-dt * 12);
   }
 
@@ -241,6 +276,7 @@ export class Icicle implements Effect {
       // Wind-up: the icicle grows at her hand and points down the aim.
       this.hand(this.v1);
       this.crystals.place(this.flight, this.v1, this.fwd);
+      this.gather.move(this.v1);
       return;
     }
     if (!this.fired) {
@@ -253,6 +289,12 @@ export class Icicle implements Effect {
         this.bolt.onHit((_target, at) => this.onHit(at));
       }
       this.shake = 0.1;
+      if (this.styl) {
+        // The trail's head runs with the bolt (22 m/s) and stops where it sticks.
+        this.v1.copy(this.o).addScaledVector(this.fwd, 0.3).setY(BOLT_Y);
+        this.v2.copy(this.spot).setY(BOLT_Y);
+        this.trail.fire(this.v1, this.v2, ICICLE_WIND, Math.max(0.02, (this.len - 0.3) / ICICLE_SPEED), 0.3);
+      }
     }
     const s = Math.min(this.len, (t - ICICLE_WIND) * ICICLE_SPEED);
     if (!this.arrived) {
@@ -261,7 +303,8 @@ export class Icicle implements Effect {
       this.crystals.place(this.flight, this.v1, this.fwd, FLY_LEN);
       this.v2.copy(this.o).addScaledVector(this.fwd, s).setY(BOLT_Y);
       this.v3.copy(this.v2).addScaledVector(this.fwd, -Math.min(2.4, s + 0.4));
-      this.streak.set(this.v2, this.v3, 0.2, 0.8);
+      if (this.styl) this.streak.set(this.o, this.o, 0, 0);
+      else this.streak.set(this.v2, this.v3, 0.2, 0.8);
       this.shedT -= dt;
       if (this.shedT <= 0) {
         this.shedT = 0.05;
@@ -278,6 +321,7 @@ export class Icicle implements Effect {
       this.hitAt = t;
       this.hitPos.copy(this.spot).setY(0.9);
       this.shake = 0.08;
+      if (this.styl) this.stick.fire(this.spot, t, 0.9);
     }
   }
 
@@ -289,6 +333,7 @@ export class Icicle implements Effect {
     this.hitAt = this.time;
     this.hitPos.copy(this.v1);
     this.shake = 0.14;
+    if (this.styl) this.pierce.next().fire(this.v2.set(at.x, 0, at.z), this.time, BOLT_Y);
   }
 
   /** The Shatter: the standing icicle cracks, then bursts and hits everyone within 2 m of the spot. */
@@ -306,6 +351,7 @@ export class Icicle implements Effect {
     this.hitAt = t;
     this.hitPos.copy(this.v1);
     this.shake = 0.28;
+    if (this.styl) this.burstFx.fire(this.spot, t, 0.9);
     const ctx = this.ctx;
     if (!ctx) return;
     // Live positions at the moment of the burst: whoever stands within 2 m of the spot is hit.
@@ -320,7 +366,9 @@ export class Icicle implements Effect {
     if (this.hitAt < 0) return;
     const a = this.time - this.hitAt;
     const sp = StarBurst.pop(a, 0.0, 0.04);
-    this.pop.set(this.hitPos, 0.8 * sp.scale + 1e-3, sp.opacity, 0.3);
+    // The stylized bursts carry the flash: the old pop star stays out.
+    if (this.styl) this.pop.set(this.hitPos, 1e-3, 0, 0.3);
+    else this.pop.set(this.hitPos, 0.8 * sp.scale + 1e-3, sp.opacity, 0.3);
     const k = THREE.MathUtils.clamp(a / 0.3, 0, 1);
     this.v1.set(this.hitPos.x, 0, this.hitPos.z);
     this.shock.set(this.v1, 0.3 + 1.2 * k, 0.025 * (1 - k) * (1 - k));
@@ -351,5 +399,6 @@ export const icicleModule: EffectModule = {
     f.add(s, 'damage', 1, 150, 1);
     f.add(s, 'shatterDamage', 1, 100, 1);
     f.add(s, 'mode', ['auto', 'icicle', 'shatter']);
+    f.add(s, 'look', ['stylized', 'classic']);
   },
 };

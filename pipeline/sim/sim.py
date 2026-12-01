@@ -365,7 +365,8 @@ def print_table(data):
 async def run(args):
     port = args.port
     # --drafts: the dev server's ?drafts=1 puts the heroes still going through their gates on the roster (src/heroes/index.ts)
-    url = f"http://localhost:{port}/" + ("?drafts=1" if args.drafts else "")
+    q = [x for x in (("drafts=1" if args.drafts else ""), args.query) if x]
+    url = f"http://localhost:{port}/" + ("?" + "&".join(q) if q else "")
     # before anything is started, so that all of it inherits the priority
     threads, args.priority_note = be_gentle(args.reserve) if args.priority == "low" else (os.cpu_count() or 4, "normal priority")
     if args.workers <= 0:
@@ -439,6 +440,7 @@ def main():
     common.add_argument("--port", type=int, default=5181)
     common.add_argument("--drafts", action="store_true", help="the heroes still going through their gates on the roster (?drafts=1)")
     common.add_argument("--browser", default="chrome", help="chrome or msedge")
+    common.add_argument("--query", default="", help="added to the page's address, for example fx=old (the older spell looks)")
     common.add_argument("--fight-timeout", type=float, default=90, help="real seconds one fight may take")
     common.add_argument("--max-minutes", type=float, default=60)
     h = sub.add_parser("hero", parents=[common], help="heroes against the benchmark foes")

@@ -3,6 +3,8 @@ import { Emitter } from '../../../emitter';
 import { smoothstep, type Enemy } from '../../../effects/common';
 import { ShockRefraction, StarBurst } from '../../../effects/parts';
 import { FROST, FROST_CSS, FrostBreath, FrostFerns, IceCrystals, IceStreak, RimeSleeves, Snow } from '../parts';
+import { FrostBurst, FrostTrail } from '../stylized';
+import { defaultLook, type Look } from '../../../effects/stylized/look';
 import { frameCast, type CastContext } from '../../../effects/targeting';
 import type { Effect, EffectModule } from '../../../effects/types';
 
@@ -17,10 +19,12 @@ import type { Effect, EffectModule } from '../../../effects/types';
  */
 export interface HoarfrostSettings {
   damage: number;
+  /** The drawing: 'stylized' (the default) or the older 'classic' (`?fx=old`); the rules are the same. */
+  look: Look;
   loop: boolean;
 }
 
-export const defaultHoarfrost = (): HoarfrostSettings => ({ damage: 36, loop: false });
+export const defaultHoarfrost = (): HoarfrostSettings => ({ damage: 36, look: defaultLook(), loop: false });
 
 // Timeline (seconds).
 const HIT_T = 0.45;
@@ -55,6 +59,14 @@ export class Hoarfrost implements Effect {
   private snow = new Snow({ max: 40 });
   private pop = new StarBurst({ points: 8, inner: 0.3, color: FROST.accent, core: FROST.core, additive: false });
   private shock = new ShockRefraction({ facing: 'ground' });
+  // The stylized look (`stylized.ts`): a frost sigil forming under them through the warning, a frost trail from her mouth to
+  // their chest, and the bite's burst on their feet, all inside the 1.1 m ring and following them.
+  private mark = new FrostBurst({
+    radius: MARK_R, ring: false, dome: false, blades: false, scorch: false, sparks: 0, glints: 0, linger: HIT_T + 0.5,
+    intensity: 0.7, seed: 11,
+  });
+  private trail = new FrostTrail({ width: 0.6, len: 0.6, dust: 30, intensity: 1.0 });
+  private bit = new FrostBurst({ radius: MARK_R, sigil: false, star: true, starSize: 0.9, sparks: 50, glints: 16, linger: 0.9, seed: 13 });
 
   // Scratch.
   private v1 = new THREE.Vector3();
@@ -64,6 +76,7 @@ export class Hoarfrost implements Effect {
     this.settings = settings;
     this.ferns.renderOrder = 2;
     this.group.add(this.ferns.mesh, this.sleeves.mesh, this.crystals.mesh, this.streak.mesh, this.breath.mesh, this.snow.mesh, this.pop.mesh, this.shock.mesh);
+    this.group.add(...this.mark.objects, ...this.bit.objects, ...this.trail.objects);
     this.reset();
   }
 
@@ -93,6 +106,15 @@ export class Hoarfrost implements Effect {
     this.liveHand();
     // The breath at the enemy.
     this.breath.blow(this.hand, this.dir, 3.2, 0.25);
+    if (this.styl) {
+      this.mark.fire(this.foe, 0);
+      this.v1.copy(this.foe).setY(CHEST);
+      this.trail.fire(this.hand, this.v1, 0, STREAK_T, 0.2);
+    }
+  }
+
+  private get styl() {
+    return this.settings.look === 'stylized';
   }
 
   private reset() {
@@ -108,6 +130,9 @@ export class Hoarfrost implements Effect {
     this.snow.reset();
     this.pop.set(this.foe, 0, 0);
     this.shock.set(this.foe, 0, 0);
+    this.mark.hide();
+    this.trail.hide();
+    this.bit.hide();
   }
 
   private liveFoe() {
@@ -146,7 +171,16 @@ export class Hoarfrost implements Effect {
     this.liveHand();
 
     // --- The pale streak runs from her mouth to their chest. ---
-    if (t < HIT_T) {
+    if (this.styl) {
+      // The trail's line follows her mouth and their chest while it runs; the sigil and the burst follow their feet.
+      if (t < STREAK_T + 0.2) this.trail.path.set([this.hand.clone(), this.v1.copy(this.foe).setY(CHEST).clone()]);
+      this.mark.follow(this.foe);
+      this.bit.follow(this.foe);
+      this.mark.update(t);
+      this.trail.update(t);
+      this.bit.update(t);
+      this.streak.set(this.foe, this.foe, 0, 0);
+    } else if (t < HIT_T) {
       const k = smoothstep(t / STREAK_T);
       this.v1.copy(this.foe).setY(CHEST);
       this.v2.lerpVectors(this.hand, this.v1, k);
@@ -167,7 +201,8 @@ export class Hoarfrost implements Effect {
       this.sleeves.set(0, this.foe, 2.2, 0.8, grow, 0.9 * fade);
       const sp = StarBurst.pop(a, 0.0, 0.04);
       this.v1.copy(this.foe).setY(CHEST);
-      this.pop.set(this.v1, 1.0 * sp.scale + 1e-3, sp.opacity, 0.3);
+      if (this.styl) this.pop.set(this.v1, 1e-3, 0, 0.3);
+      else this.pop.set(this.v1, 1.0 * sp.scale + 1e-3, sp.opacity, 0.3);
       const k = THREE.MathUtils.clamp(a / 0.35, 0, 1);
       this.shock.set(this.foe, 0.3 + 1.5 * k, 0.025 * (1 - k) * (1 - k));
       if (a > 0.5 && this.ferns.active) this.ferns.shatter(0.4);
@@ -185,6 +220,7 @@ export class Hoarfrost implements Effect {
     this.v2.copy(this.foe).setY(CHEST);
     this.snow.scatter(this.v2, 10, 2.4, 0.7);
     this.shake = 0.16;
+    if (this.styl) this.bit.fire(this.foe, this.time, CHEST);
     if (!ctx || !this.target) return;
     ctx.hit(this.target, { damage: this.settings.damage, knock: 0, from: ctx.caster.group.position.clone(), color: FROST_CSS.hot, projectile: true });
   }
@@ -210,5 +246,6 @@ export const hoarfrostModule: EffectModule = {
     const s = (effect as Hoarfrost).settings;
     f.add(s, 'loop');
     f.add(s, 'damage', 1, 150, 1);
+    f.add(s, 'look', ['stylized', 'classic']);
   },
 };

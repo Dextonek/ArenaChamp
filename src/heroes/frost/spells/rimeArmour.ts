@@ -3,6 +3,9 @@ import { Emitter } from '../../../emitter';
 import { smoothstep } from '../../../effects/common';
 import { ShockRefraction } from '../../../effects/parts';
 import { FrostFerns, IceCrystals, RimeSleeves, Snow } from '../parts';
+import { FS, FrostBurst } from '../stylized';
+import { SurfaceMesh, cv, gr } from '../../../effects/stylized';
+import { defaultLook, type Look } from '../../../effects/stylized/look';
 import { frameCast, type CastContext } from '../../../effects/targeting';
 import type { Effect, EffectModule } from '../../../effects/types';
 import { RIME_SECONDS } from '../trait';
@@ -16,10 +19,12 @@ import { RIME_SECONDS } from '../trait';
  * fades and the crystals shatter outward. Flakes drift off it now and then. Clean by 3.7 s.
  */
 export interface RimeArmourSettings {
+  /** The drawing: 'stylized' (the default) or the older 'classic' (`?fx=old`); the rules are the same. */
+  look: Look;
   loop: boolean;
 }
 
-export const defaultRimeArmour = (): RimeArmourSettings => ({ loop: false });
+export const defaultRimeArmour = (): RimeArmourSettings => ({ look: defaultLook(), loop: false });
 
 // Timeline (seconds).
 const GROW_END = 0.4;
@@ -51,6 +56,24 @@ export class RimeArmour implements Effect {
   private ferns = new FrostFerns({ variant: 0, maxShards: 0 });
   private snow = new Snow({ max: 40 });
   private shock = new ShockRefraction({ facing: 'ground' });
+  // The stylized look (`stylized.ts`): a pale shell of ice cells round her and a slow frost sigil under her for the 3 s of the
+  // buff, both walking with her; a ring of glints as it forms and a spray of shards when it ends. No hit area: kept small.
+  private shell = new SurfaceMesh({
+    prim: 'dome', size: [0.8, 2.15, 0.8], sizeCurve: cv(0, 0.7, 0.04, 1, 1, 1.06), visCurve: cv(0, 0, 0.04, 1, 0.88, 1, 1, 0),
+    noise: 'cells', tile: [7, 3], scroll: [0, 0.15], contrast: 1.4, cut: 0.3, fill: 0.12, soft: 0.05, fresnel: 0.6, fresPow: 1.6,
+    core: 0, edgeBoost: 0.8, gradMap: 'noise', grad: gr(0, FS.dark, 0.4, FS.body, 1, FS.hot), fadeV0: 0.05, fadeV1: 0.25,
+    intensity: 0.4,
+  });
+  private seal = new FrostBurst({
+    radius: 1.0, ring: false, dome: false, blades: false, scorch: false, sparks: 0, glints: 0, linger: END + 0.2, intensity: 0.6,
+    seed: 31,
+  });
+  private formFx = new FrostBurst({
+    radius: 1.5, sigil: false, dome: false, blades: false, scorch: false, sparks: 30, glints: 14, intensity: 0.7, seed: 33,
+  });
+  private endFx = new FrostBurst({
+    radius: 1.2, sigil: false, ring: false, dome: false, blades: false, scorch: false, sparks: 40, glints: 22, intensity: 0.8, seed: 37,
+  });
 
   // Scratch.
   private v1 = new THREE.Vector3();
@@ -61,6 +84,7 @@ export class RimeArmour implements Effect {
     this.settings = settings;
     this.ferns.renderOrder = 2;
     this.group.add(this.ferns.mesh, this.sleeves.mesh, this.crystals.mesh, this.snow.mesh, this.shock.mesh);
+    this.group.add(...this.seal.objects, ...this.formFx.objects, ...this.endFx.objects, this.shell.obj);
     this.reset();
   }
 
@@ -90,6 +114,16 @@ export class RimeArmour implements Effect {
     }
     this.v2.copy(this.center).setY(1.1);
     this.snow.scatter(this.v2, 10, 2.2, 0.7);
+    if (this.styl) {
+      this.shell.o.start = 0; this.shell.o.dur = END + 0.15;
+      this.shell.obj.position.copy(this.center);
+      this.seal.fire(this.center, 0);
+      this.formFx.fire(this.center, 0, 1.1);
+    }
+  }
+
+  private get styl() {
+    return this.settings.look === 'stylized';
   }
 
   private reset() {
@@ -103,6 +137,10 @@ export class RimeArmour implements Effect {
     this.ferns.reset();
     this.snow.reset();
     this.shock.set(this.center, 0, 0);
+    this.shell.hide();
+    this.seal.hide();
+    this.formFx.hide();
+    this.endFx.hide();
   }
 
   /** She walks; the shell walks with her. */
@@ -168,6 +206,16 @@ export class RimeArmour implements Effect {
       this.v2.copy(this.center).setY(1.2);
       this.snow.scatter(this.v2, 12, 3, 0.7);
       this.shake = 0.05;
+      if (this.styl) this.endFx.fire(this.center, t, 1.2);
+    }
+    if (this.styl) {
+      this.shell.obj.position.copy(this.center);
+      this.seal.follow(this.center);
+      this.formFx.follow(this.center);
+      this.shell.update(t);
+      this.seal.update(t);
+      this.formFx.update(t);
+      this.endFx.update(t);
     }
     this.shake *= Math.exp(-dt * 12);
   }
@@ -188,5 +236,6 @@ export const rimeArmourModule: EffectModule = {
   },
   buildGui(f, effect) {
     f.add((effect as RimeArmour).settings, 'loop');
+    f.add((effect as RimeArmour).settings, 'look', ['stylized', 'classic']);
   },
 };

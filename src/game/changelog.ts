@@ -43,6 +43,13 @@ export const CHANGELOG: Release[] = [
     live: false,
     items: [
       {
+        tag: 'Heroes',
+        title: 'Isolde’s frost, redrawn',
+        text: 'Isolde’s four spells have a new look: her Icicle leaves a frost trail, her Shatter and Winter’s Shatter leave a turning frost sigil over a dark rime scorch, and her Rime Armour is a shell of ice cells. What they do is unchanged.',
+        image: 'news/isolde-frost.jpg',
+        alt: 'Three moments of Isolde’s new spells: an icicle with a pale blue frost trail, a frost sigil burst on the floor with ice shards, and a column of frost light over an enemy.',
+      },
+      {
         tag: 'Arenas',
         title: 'Every arena has a great living landmark',
         text: 'Look past the ring: a sea serpent coils in the Drowned Harbour’s bay and rises to watch, a stone king of the Dune Throne turns his head over the Sandstone Canyon, a great geode pulses in the Crystal Cavern, a trebuchet hurls stones over the Fallen Battlefield, the Night Temple’s bell swings, the Hourkeepers’ orrery turns by Frostfall Lake, a bronze smith hammers at the Ember Caldera, a tree-giant strides past the Verdant Glade and a sky whale circles the Sky Ruins.',

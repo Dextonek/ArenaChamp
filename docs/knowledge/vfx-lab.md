@@ -114,7 +114,7 @@ with the same hit counts, also after the targets were shuffled. Only the drawing
 
 | Tool | What it does |
 |---|---|
-| `pipeline/tools/pair-sheet.js` | `_pair(labels, times, {dist, h, ty, caster, game, settings, names})`: the old and new versions side by side at the same moments, with the same target and camera, as one sheet in `_pairOut`. `settings` gives each column its own settings, for example `[{look:'classic'},{look:'stylized'}]` with the same label twice. `game: k` uses the game's camera. |
+| `pipeline/tools/pair-sheet.js` | `_pair(labels, times, {dist, h, ty, caster, game, settings, names})`: the old and new versions side by side at the same moments, with the same target and camera, as one sheet in `_pairOut`. `settings` gives each column its own settings, for example `[{look:'classic'},{look:'stylized'}]` with the same label twice. `game: k` uses the game's camera, `camAt: [x, z]` points it at a spot (Isolde's Shatter is 11 m out). |
 | `pipeline/tools/pair-clip.js` | `_pairClip(name, labels, secs, {fps, ...})`: the same as a clip, each frame sent to the frame sink as `name_0001.jpg`... |
 | `pipeline/tools/duel-look.js` | `_duelLook(name, {hero, foe, arena, slot, label, times, zoom})`: a real CPU-against-CPU duel filmed through the game camera from the moment the hero casts `slot`, one column for each look. |
 | `pipeline/tools/frame-sink.mjs` | Receives the pictures: `PUT /<name>`; `GET /quit` stops it. It stops by itself after 9 minutes. |

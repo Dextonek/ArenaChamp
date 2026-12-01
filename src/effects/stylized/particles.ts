@@ -205,6 +205,11 @@ export class GpuParticles {
     this.obj = new THREE.Mesh(new THREE.BufferGeometry(), this.mat);
     this.obj.frustumCulled = false;
     this.obj.visible = false;
+    // The buffers of the final kind from the start: a fight's warm-up then compiles the shader the first cast draws with (on an
+    // empty geometry it was built again at the first cast, mid-fight). The fallback path too: three draws a random number for
+    // every texture it makes, and one made mid-fight moved the fight's dice (the perf scenes' prints, 2026-12-01).
+    this.alloc(clamp(Math.round(this.o.count), 1, 40000));
+    this.ownPath = nullPath();
   }
 
   private alloc(n: number) {

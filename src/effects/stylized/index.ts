@@ -12,3 +12,4 @@ export * from './path';
 export * from './surface';
 export * from './ribbon';
 export * from './particles';
+export * from './look';
