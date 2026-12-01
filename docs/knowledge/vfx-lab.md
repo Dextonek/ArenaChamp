@@ -54,8 +54,13 @@ Things that bite:
   area, so a sigil or ring must sit at the telegraph's radius or inside it, never wider.
 - **Following a moving body.** The layers read only the clock, so moving `obj.position` every frame is fine. A ribbon whose ends
   move needs `path.set` every frame while it runs (Hoarfrost does this for its 0.3 s streak).
-- **Nothing to sort out for network duels.** Both screens build the same picture from the same cast, because the layers are a
-  pure function of time and the seeded random stream.
+- **Never make a texture, material or geometry in the middle of a fight.** three.js draws a random number for the id of every
+  new texture, material and geometry. The game's fights run on seeded dice (the speed tests and the simulator check a fight's
+  "print"), so one object made mid-fight moves every die after it, and the fight comes out different. Build everything in the
+  constructor. Keep each particle system's `count` fixed, because a new count builds new buffers. `GpuParticles` makes its buffers
+  and its fallback path up front for this reason.
+- **Online duels are not tested yet.** The layers are a pure function of time and their own seeded random stream, so both
+  screens should draw the same thing, but no online duel with Isolde has been played since the change.
 
 ## 3. What we built with it
 
@@ -109,6 +114,23 @@ with the same hit counts, also after the targets were shuffled. Only the drawing
   an empty geometry, and the warm-up compiled a different variant. `GpuParticles` now allocates its real buffers in the
   constructor. Measured in a CPU duel, Isolde against Brannoc, counting shader programs linked after the warm-up: 9 with the old
   look and 9 with the new one. Those 9 come from older parts of the game.
+- **Same fights.** The fight simulator (`python pipeline/sim/sim.py hero Isolde --browser msedge`, and `--query fx=old` for the
+  old look; 80 fights each) gave 30.0 % ± 10.0 wins with the new look and 37.5 % ± 10.6 with the old, and the same damage from
+  each spell. That is inside the noise, and she was already marked weak before. The speed test's Harbour duel, which has
+  Isolde in it, plays the same fight in both looks (print `d8b98583`).
+- **Phone cost** (`perf.py scenes --profiles phone-4x --scenes duel-harbour`, through `heavy.py`, two runs of each look; force a
+  look with `--set "{\"globals\":{\"FX_LOOK\":\"classic\"}}"`):
+
+  | Look | Median frame | p99 | Longest | Draw calls |
+  |---|---|---|---|---|
+  | Old | 29.9 and 33.4 ms | 98.0 and 118.6 ms | 152.9 and 173.7 ms | 204 |
+  | New | 33.6 and 32.6 ms | 111.2 and 150.6 ms | 182.7 and 226.2 ms | 210 |
+
+  The medians overlap. The slowest frames were higher with the new look in both runs; with two runs that is not settled, and
+  more runs are needed before calling it free. The new look also allocates a little more memory (about 1.3 MB/s more).
+- **Glare in a real duel.** Isolde fought Brannoc at melee range, filmed with `_duelLook`. Hiding all the new layers removes only
+  about 5 to 15% of the near-white pixels. The rest is shared with the old look (Brannoc's spells, her own ice and rime). The
+  exception is the Icicle's trail, at the moment it passes through a body that is flashing white from the hit.
 
 ## 6. Tools made for this work
 
@@ -134,6 +156,7 @@ page as a blob to the sink rather than returning it as text: a returned image fi
    - hide only the generic old parts that the new ones replace.
 4. Check:
    - the self-test in both looks, with the same hits, also after `vfx.arena.shuffle()`;
+   - the speed test's print must be the same in both looks; if it differs, something is created mid-fight (section 2);
    - sheets from the game camera (`_pair(..., {settings, caster: [0, 0, 8], game: 0.5})`);
    - a duel film (`_duelLook`);
    - the shader count after the warm-up;
