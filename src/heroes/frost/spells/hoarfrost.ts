@@ -225,9 +225,9 @@ export class Hoarfrost implements Effect {
     this.snow.scatter(this.v2, 10, 2.4, 0.7);
     this.shake = 0.16;
     if (this.styl) this.bit.fire(this.foe, this.time, CHEST, this.tuned);
-    if (this.tuned) this.mark.endAt(this.time);
+    if (this.styl) this.mark.endAt(this.time);
     if (!ctx || !this.target) return;
-    ctx.hit(this.target, { damage: this.settings.damage, knock: 0, from: ctx.caster.group.position.clone(), color: this.tuned ? FROST_CSS.body : FROST_CSS.hot, projectile: true });
+    ctx.hit(this.target, { damage: this.settings.damage, knock: 0, from: ctx.caster.group.position.clone(), color: this.styl ? FROST_CSS.body : FROST_CSS.hot, projectile: true });
   }
 }
 

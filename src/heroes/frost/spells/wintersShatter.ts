@@ -259,10 +259,10 @@ export class WintersShatter implements Effect {
     this.snow.scatter(this.v2, 16, 3.4, 0.8);
     this.shake = 0.45;
     if (this.styl) this.strikeFx.fire(this.foe, this.time, CHEST, this.tuned);
-    if (this.tuned) this.mark.endAt(this.time);
+    if (this.styl) this.mark.endAt(this.time);
     if (!ctx || !this.target) return;
     ctx.hit(this.target, {
-      damage: this.settings.damage, knock: 2.5, from: ctx.caster.group.position.clone(), color: this.tuned ? FROST_CSS.body : FROST_CSS.hot, projectile: true,
+      damage: this.settings.damage, knock: 2.5, from: ctx.caster.group.position.clone(), color: this.styl ? FROST_CSS.body : FROST_CSS.hot, projectile: true,
     });
   }
 

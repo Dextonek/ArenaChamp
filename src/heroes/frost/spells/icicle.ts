@@ -288,7 +288,7 @@ export class Icicle implements Effect {
       if (ctx?.projectile) {
         this.bolt = ctx.projectile({
           from: this.o.clone(), dir: this.fwd.clone(), speed: ICICLE_SPEED, range: ICICLE_RANGE, radius: BOLT_RADIUS, pierce: true,
-          hit: { damage: this.settings.damage, knock: KNOCK, color: this.tuned ? FROST_CSS.body : FROST_CSS.hot },
+          hit: { damage: this.settings.damage, knock: KNOCK, color: this.styl ? FROST_CSS.body : FROST_CSS.hot },
         });
         this.bolt.onHit((_target, at) => this.onHit(at));
       }
@@ -362,7 +362,7 @@ export class Icicle implements Effect {
     for (const e of ctx.enemies?.() ?? ctx.targets) {
       const p = e.group.position;
       if (Math.hypot(p.x - this.spot.x, p.z - this.spot.z) > SHATTER_RADIUS) continue;
-      ctx.hit(e, { damage: this.settings.shatterDamage, knock: 0.6, from: this.spot.clone(), color: this.tuned ? FROST_CSS.body : FROST_CSS.hot, projectile: true });
+      ctx.hit(e, { damage: this.settings.shatterDamage, knock: 0.6, from: this.spot.clone(), color: this.styl ? FROST_CSS.body : FROST_CSS.hot, projectile: true });
     }
   }
 

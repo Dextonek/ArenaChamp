@@ -19,8 +19,9 @@ export const defaultLook = (): Look => {
 };
 
 /**
- * 'tuned' (2026-12-02, an experiment, not the default): the stylized look with the hit played in steps, the floor sigil fading
- * soon after the hit and a short glow on the floor (docs/knowledge/vfx-critique.md, docs/spells/stylized/tuned/). Its extra layer is built only when the
- * page asks for it (`?fx=tuned`, or `FX_LOOK = 'tuned'`), so the default game builds nothing more and its fights stay the same.
+ * 'tuned' (2026-12-02, an experiment, not the default): the stylized look with the hit played in steps and a short glow on the
+ * floor (docs/knowledge/vfx-critique.md, docs/spells/stylized/tuned/). Its extra layer is built only when the page asks for it
+ * (`?fx=tuned`, or `FX_LOOK = 'tuned'`), so the default game builds nothing more and its fights stay the same. The try's other
+ * two changes (the sigil gone soon after the hit, a frost-blue hit flash) were kept and are in the stylized look itself.
  */
 export const tunedBuilt = (): boolean => defaultLook() === 'tuned';

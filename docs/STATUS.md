@@ -5,7 +5,7 @@
 
 ## Pushed 2026-12-01: GitHub main is 3a05e920 (up to Isolde's stylized look and the vfx.lab notes). NOT deployed: the live game still has the old Isolde, no stylized layers, no showpiece/model-budget changes since 6740d0ab.
 
-## Research and a try: a mentor's notes on game VFX, Isolde "tuned" (2026-12-02): committed, NOT pushed; WAITING on the user's look
+## Research and a try: a mentor's notes on game VFX, Isolde "tuned" (2026-12-02): two changes KEPT in her default look; committed, NOT pushed, NOT live
 The user sent a VFX Apprentice article (a senior artist reviewing student effects): "research this deeply", then "experiment with it".
 - Report: `docs/knowledge/vfx-critique.md` (the article's four blind spots, how pros judge, our eight blind spots, ranked experiments);
   notes in `docs/knowledge/vfx-critique-research/`.
@@ -14,7 +14,9 @@ The user sent a VFX Apprentice article (a senior artist reviewing student effect
   Works: the floor sigil gone ~0.3 s after the hit (was up to 0.9 s, turning white); a frost-blue hit flash (#4fb4e8, was #c9efff).
   Hidden on the hits: the hit in steps and a floor glow (both seen working on Rime Armour); they lie under the body flash and the red
   warning disc, which stays ~0.2 s after the hit (tool page and a real CPU duel alike).
-- Next (waits on the user): keep the two that work in the default look? Then the game-wide ones: the warning disc vanishing on the
+- KEPT (the user: "Yes, keep both"): the early sigil exit and the frost-blue hit flash are in her default look (same fight print
+  d8b98583, self-test passes; sheets `tuned/r-kept.jpg`, `w-kept.jpg`; change-log item updated). `tuned` adds only the steps and glow.
+- Next (waits on the user): the game-wide ones: the warning disc vanishing on the
   hit frame (`src/effects/telegraph.ts`) and every hero's hit flash colour (`src/arena.ts`, a shared engine file).
 
 ## Isolde in the stylized look, the first game hero (2026-12-01): pushed, NOT live; WAITING on the user's look

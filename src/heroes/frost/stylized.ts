@@ -136,8 +136,6 @@ export class FrostBurst extends Piece {
   /** The 'tuned' look's floor glow: a soft light the hit throws on the floor for a few frames (built only for `?fx=tuned`). */
   glow?: SurfaceMesh;
   private floor: SurfaceMesh[] = [];
-  /** Whether the sigil's ramp is baked for the 'tuned' look (it cools to deep blue and fades sooner). */
-  private tunedNow = false;
   constructor(opts: BurstOptions) {
     super();
     const o = (this.o = {
@@ -166,9 +164,10 @@ export class FrostBurst extends Piece {
     }
     if (o.sigil) {
       this.sigil = new SurfaceMesh({
-        prim: 'disc', size: [R * 0.95, 1, R * 0.95], sizeCurve: cv(0, 0.5, 0.2, 1, 1, 1.03), visCurve: cv(0, 1, 0.65, 1, 1, 0),
+        // It cools to deep blue as it goes (it used to turn paler and read as a live hit area after the hit; 2026-12-02).
+        prim: 'disc', size: [R * 0.95, 1, R * 0.95], sizeCurve: cv(0, 0.5, 0.2, 1, 1, 1.03), visCurve: cv(0, 1, 0.6, 1, 1, 0),
         spin: 40, noise: 'sigil', tile: [6, 1], scroll: [0, 0], fill: 0, soft: 0.08, cut: 0.1, core: 0, edgeBoost: 0,
-        gradMap: 'life', grad: gr(FS.body, FS.hot), fadeV0: 0, fadeV1: 0, intensity: 0.75 * k,
+        gradMap: 'life', grad: gr(0, FS.body, 0.6, FS.body, 1, FS.deep), fadeV0: 0, fadeV1: 0, intensity: 0.75 * k,
       });
       this.layers.push(this.sigil); this.floor.push(this.sigil);
     }
@@ -234,15 +233,14 @@ export class FrostBurst extends Piece {
   }
 
   /**
-   * Starts the burst at `feet` (on the floor) at clock `t`; `chest` is where the star and the sparks come from. `tuned` (the
-   * 'tuned' look, an experiment): the hit plays in steps instead of all on one frame (the star and the floor glow on the hit
-   * frame, the ring and blades two frames later, the scorch and sparks after them, the glints only once the main hit is over),
-   * and a hit's sigil cools to deep blue and is gone 0.4 s after, so it no longer reads as a live hit area.
+   * Starts the burst at `feet` (on the floor) at clock `t`; `chest` is where the star and the sparks come from. A hit's sigil
+   * is gone 0.4 s after it, so it does not read as a live hit area once the damage is done. `tuned` (the 'tuned' look, an
+   * experiment): the hit plays in steps instead of all on one frame (the star and the floor glow on the hit frame, the ring and
+   * blades two frames later, the scorch and sparks after them, the glints only once the main hit is over).
    */
   fire(feet: THREE.Vector3, t: number, chest = 1.0, tuned = false) {
     this.on = true;
     const o = this.o;
-    if (tuned !== this.tunedNow) this.tune(tuned);
     const f = tuned ? 1 / 30 : 0; // two frames at 60 fps
     const set = (m: SurfaceMesh | undefined, dur: number, y: number, delay = 0) => {
       if (!m) return;
@@ -251,7 +249,7 @@ export class FrostBurst extends Piece {
     };
     const hit = !!(this.ring || this.star || this.column);
     set(this.scorch, o.linger, 0.03, 2 * f);
-    set(this.sigil, tuned && hit ? Math.min(o.linger, 0.4) : o.linger, 0.05);
+    set(this.sigil, hit ? Math.min(o.linger, 0.4) : o.linger, 0.05);
     set(this.ring, 0.5, 0.07, f);
     set(this.blades, 0.5, 0.04, f);
     set(this.dome, 0.16, 0, f);
@@ -263,23 +261,13 @@ export class FrostBurst extends Piece {
   }
 
   /**
-   * The 'tuned' look: the warning sigil under a target (a sigil-only burst fired at the cast) is gone soon after the hit at `t`
-   * instead of lingering, fading over its last 40% from the hit on.
+   * The warning sigil under a target (a sigil-only burst fired at the cast) is gone soon after the hit at `t` instead of
+   * lingering: it fades and cools over its last 40% from the hit on, at most 0.3 s.
    */
   endAt(t: number) {
     if (!this.sigil) return;
     const s = this.sigil.o, a = t - s.start;
     if (a > 0) s.dur = Math.min(a / 0.6, a + 0.3);
-  }
-
-  /** Bakes the sigil's ramp for one look or the other (only when the look changes: no object is made). */
-  private tune(on: boolean) {
-    this.tunedNow = on;
-    const s = this.sigil;
-    if (!s) return;
-    s.o.grad = on ? gr(0, FS.body, 0.6, FS.body, 1, FS.deep) : gr(FS.body, FS.hot);
-    s.o.visCurve = on ? cv(0, 1, 0.6, 1, 1, 0) : cv(0, 1, 0.65, 1, 1, 0);
-    s.sync();
   }
 
   /** Keeps the floor pieces under `feet` (a body that moves while the burst plays). */

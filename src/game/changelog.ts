@@ -45,7 +45,7 @@ export const CHANGELOG: Release[] = [
       {
         tag: 'Heroes',
         title: 'Isolde’s frost, redrawn',
-        text: 'Isolde’s four spells have a new look: her Icicle leaves a frost trail, her Shatter and Winter’s Shatter leave a turning frost sigil over a dark rime scorch, and her Rime Armour is a shell of ice cells. What they do is unchanged.',
+        text: 'Isolde’s four spells have a new look: her Icicle leaves a frost trail, her Shatter and Winter’s Shatter leave a turning frost sigil over a dark rime scorch, and her Rime Armour is a shell of ice cells. A struck enemy flashes frost-blue, and a sigil fades as soon as its hit has landed, so it never looks like a danger zone that is still live. What they do is unchanged.',
         image: 'news/isolde-frost.jpg',
         alt: 'Three moments of Isolde’s new spells: an icicle with a pale blue frost trail, a frost sigil burst on the floor with ice shards, and a column of frost light over an enemy.',
       },

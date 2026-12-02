@@ -31,6 +31,13 @@
   <p class="lead">A test, not a change to the game. The VFX Apprentice article (a senior artist reviewing three student effects) and two more research notes pointed at a few blind spots in our spells. I tried four fixes on Isolde's frost hits and filmed them beside her current look. Left column: the look the game has now. Right column: the try. It only shows with <code>?fx=tuned</code> in the address. Without it the game builds and plays exactly what it did before (same fight, checked).</p>
 
   <section>
+    <h2>Kept (2026-12-02): the two that worked are now Isolde's normal look</h2>
+    <p class="lead">The user: "Yes, keep both". The sigil that leaves soon after the hit and the frost-blue hit flash are in her default (stylized) look; the "tuned" switch now adds only the two hidden ones (the hit in steps, the floor glow). Old look on the left, her look now on the right. Same fight as before (print <code>d8b98583</code>), all four spells pass the self-test.</p>
+    <img src="r-kept.jpg" alt="Winter's Shatter, old and kept">
+    <details><summary>Hoarfrost</summary><img src="w-kept.jpg" alt="Hoarfrost, old and kept"></details>
+  </section>
+
+  <section>
     <h2>What was tried, and what you can see</h2>
     <ul>
       <li><span class="ok">Works: the floor sigil leaves soon after the hit.</span> Now it stays up to 0.9 s after the damage and turns paler and whiter as it fades, so it looks like a danger zone that is still live (Winter's Shatter, t=1.4 and 1.6). In the try it cools to deep blue and is gone about 0.3 s after the hit.</li>
