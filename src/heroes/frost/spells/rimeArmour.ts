@@ -117,13 +117,17 @@ export class RimeArmour implements Effect {
     if (this.styl) {
       this.shell.o.start = 0; this.shell.o.dur = END + 0.15;
       this.shell.obj.position.copy(this.center);
-      this.seal.fire(this.center, 0);
-      this.formFx.fire(this.center, 0, 1.1);
+      this.seal.fire(this.center, 0, 1.0, this.tuned);
+      this.formFx.fire(this.center, 0, 1.1, this.tuned);
     }
   }
 
   private get styl() {
-    return this.settings.look === 'stylized';
+    return this.settings.look !== 'classic';
+  }
+
+  private get tuned() {
+    return this.settings.look === 'tuned';
   }
 
   private reset() {
@@ -206,7 +210,7 @@ export class RimeArmour implements Effect {
       this.v2.copy(this.center).setY(1.2);
       this.snow.scatter(this.v2, 12, 3, 0.7);
       this.shake = 0.05;
-      if (this.styl) this.endFx.fire(this.center, t, 1.2);
+      if (this.styl) this.endFx.fire(this.center, t, 1.2, this.tuned);
     }
     if (this.styl) {
       this.shell.obj.position.copy(this.center);
@@ -236,6 +240,6 @@ export const rimeArmourModule: EffectModule = {
   },
   buildGui(f, effect) {
     f.add((effect as RimeArmour).settings, 'loop');
-    f.add((effect as RimeArmour).settings, 'look', ['stylized', 'classic']);
+    f.add((effect as RimeArmour).settings, 'look', ['stylized', 'classic', 'tuned']);
   },
 };

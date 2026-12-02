@@ -3,9 +3,11 @@
  * beside the new one, chosen per effect by `settings.look`: 'stylized' by default, 'classic' when the address says `?fx=old`
  * (as `?figs=old` shows the older models). Only the drawing changes: hits, timing, telegraphs and records are the same code.
  */
-export type Look = 'classic' | 'stylized';
+export type Look = 'classic' | 'stylized' | 'tuned';
 
-const FX_OLD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('fx') === 'old';
+const FX_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('fx') : null;
+const FX_OLD = FX_PARAM === 'old';
+const FX_TUNED = FX_PARAM === 'tuned';
 
 /**
  * The look a new effect starts with. A measuring tool can force one with a global `FX_LOOK` set before the fight
@@ -13,5 +15,12 @@ const FX_OLD = typeof location !== 'undefined' && new URLSearchParams(location.s
  */
 export const defaultLook = (): Look => {
   const forced = (globalThis as { FX_LOOK?: Look }).FX_LOOK;
-  return forced ?? (FX_OLD ? 'classic' : 'stylized');
+  return forced ?? (FX_OLD ? 'classic' : FX_TUNED ? 'tuned' : 'stylized');
 };
+
+/**
+ * 'tuned' (2026-12-02, an experiment, not the default): the stylized look with the hit played in steps, the floor sigil fading
+ * soon after the hit and a short glow on the floor (docs/knowledge/vfx-critique.md, docs/spells/stylized/tuned/). Its extra layer is built only when the
+ * page asks for it (`?fx=tuned`, or `FX_LOOK = 'tuned'`), so the default game builds nothing more and its fights stay the same.
+ */
+export const tunedBuilt = (): boolean => defaultLook() === 'tuned';

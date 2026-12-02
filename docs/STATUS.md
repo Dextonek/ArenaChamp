@@ -5,6 +5,17 @@
 
 ## Pushed 2026-12-01: GitHub main is 3a05e920 (up to Isolde's stylized look and the vfx.lab notes). NOT deployed: the live game still has the old Isolde, no stylized layers, no showpiece/model-budget changes since 6740d0ab.
 
+## Research and a try: a mentor's notes on game VFX, Isolde "tuned" (2026-12-02): committed, NOT pushed; WAITING on the user's look
+The user sent a VFX Apprentice article (a senior artist reviewing student effects): "research this deeply", then "experiment with it".
+- Report: `docs/knowledge/vfx-critique.md` (the article's four blind spots, how pros judge, our eight blind spots, ranked experiments);
+  notes in `docs/knowledge/vfx-critique-research/`.
+- Try: a third look `tuned` for Isolde, only with `?fx=tuned` (or `FX_LOOK='tuned'`); the default game builds and plays the same
+  (fight print d8b98583 in both). Page: `docs/spells/stylized/tuned/index.html` (close and real-distance sheets, grey, 60 fps clips).
+  Works: the floor sigil gone ~0.3 s after the hit (was up to 0.9 s, turning white); a frost-blue hit flash (#4fb4e8, was #c9efff).
+  Not visible: the hit in steps and a floor glow, both under the body flash and the red warning disc (stays ~0.2 s after the hit).
+- Next (waits on the user): keep the two that work in the default look? Then the game-wide ones: the warning disc vanishing on the
+  hit frame and the hit flash colours (`src/arena.ts`, a shared engine file).
+
 ## Isolde in the stylized look, the first game hero (2026-12-01): pushed, NOT live; WAITING on the user's look
 
 The user, asked whether to bring the stylized look into the game: "Yes, pick a hero". Isolde (frost: the best-toned samples).

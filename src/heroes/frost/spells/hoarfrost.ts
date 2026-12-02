@@ -107,14 +107,18 @@ export class Hoarfrost implements Effect {
     // The breath at the enemy.
     this.breath.blow(this.hand, this.dir, 3.2, 0.25);
     if (this.styl) {
-      this.mark.fire(this.foe, 0);
+      this.mark.fire(this.foe, 0, 1.0, this.tuned);
       this.v1.copy(this.foe).setY(CHEST);
       this.trail.fire(this.hand, this.v1, 0, STREAK_T, 0.2);
     }
   }
 
   private get styl() {
-    return this.settings.look === 'stylized';
+    return this.settings.look !== 'classic';
+  }
+
+  private get tuned() {
+    return this.settings.look === 'tuned';
   }
 
   private reset() {
@@ -220,9 +224,10 @@ export class Hoarfrost implements Effect {
     this.v2.copy(this.foe).setY(CHEST);
     this.snow.scatter(this.v2, 10, 2.4, 0.7);
     this.shake = 0.16;
-    if (this.styl) this.bit.fire(this.foe, this.time, CHEST);
+    if (this.styl) this.bit.fire(this.foe, this.time, CHEST, this.tuned);
+    if (this.tuned) this.mark.endAt(this.time);
     if (!ctx || !this.target) return;
-    ctx.hit(this.target, { damage: this.settings.damage, knock: 0, from: ctx.caster.group.position.clone(), color: FROST_CSS.hot, projectile: true });
+    ctx.hit(this.target, { damage: this.settings.damage, knock: 0, from: ctx.caster.group.position.clone(), color: this.tuned ? FROST_CSS.body : FROST_CSS.hot, projectile: true });
   }
 }
 
@@ -246,6 +251,6 @@ export const hoarfrostModule: EffectModule = {
     const s = (effect as Hoarfrost).settings;
     f.add(s, 'loop');
     f.add(s, 'damage', 1, 150, 1);
-    f.add(s, 'look', ['stylized', 'classic']);
+    f.add(s, 'look', ['stylized', 'classic', 'tuned']);
   },
 };

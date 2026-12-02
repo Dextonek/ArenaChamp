@@ -197,7 +197,11 @@ export class Icicle implements Effect {
   }
 
   private get styl() {
-    return this.settings.look === 'stylized';
+    return this.settings.look !== 'classic';
+  }
+
+  private get tuned() {
+    return this.settings.look === 'tuned';
   }
 
   private reset() {
@@ -284,7 +288,7 @@ export class Icicle implements Effect {
       if (ctx?.projectile) {
         this.bolt = ctx.projectile({
           from: this.o.clone(), dir: this.fwd.clone(), speed: ICICLE_SPEED, range: ICICLE_RANGE, radius: BOLT_RADIUS, pierce: true,
-          hit: { damage: this.settings.damage, knock: KNOCK, color: FROST_CSS.hot },
+          hit: { damage: this.settings.damage, knock: KNOCK, color: this.tuned ? FROST_CSS.body : FROST_CSS.hot },
         });
         this.bolt.onHit((_target, at) => this.onHit(at));
       }
@@ -321,7 +325,7 @@ export class Icicle implements Effect {
       this.hitAt = t;
       this.hitPos.copy(this.spot).setY(0.9);
       this.shake = 0.08;
-      if (this.styl) this.stick.fire(this.spot, t, 0.9);
+      if (this.styl) this.stick.fire(this.spot, t, 0.9, this.tuned);
     }
   }
 
@@ -333,7 +337,7 @@ export class Icicle implements Effect {
     this.hitAt = this.time;
     this.hitPos.copy(this.v1);
     this.shake = 0.14;
-    if (this.styl) this.pierce.next().fire(this.v2.set(at.x, 0, at.z), this.time, BOLT_Y);
+    if (this.styl) this.pierce.next().fire(this.v2.set(at.x, 0, at.z), this.time, BOLT_Y, this.tuned);
   }
 
   /** The Shatter: the standing icicle cracks, then bursts and hits everyone within 2 m of the spot. */
@@ -351,14 +355,14 @@ export class Icicle implements Effect {
     this.hitAt = t;
     this.hitPos.copy(this.v1);
     this.shake = 0.28;
-    if (this.styl) this.burstFx.fire(this.spot, t, 0.9);
+    if (this.styl) this.burstFx.fire(this.spot, t, 0.9, this.tuned);
     const ctx = this.ctx;
     if (!ctx) return;
     // Live positions at the moment of the burst: whoever stands within 2 m of the spot is hit.
     for (const e of ctx.enemies?.() ?? ctx.targets) {
       const p = e.group.position;
       if (Math.hypot(p.x - this.spot.x, p.z - this.spot.z) > SHATTER_RADIUS) continue;
-      ctx.hit(e, { damage: this.settings.shatterDamage, knock: 0.6, from: this.spot.clone(), color: FROST_CSS.hot, projectile: true });
+      ctx.hit(e, { damage: this.settings.shatterDamage, knock: 0.6, from: this.spot.clone(), color: this.tuned ? FROST_CSS.body : FROST_CSS.hot, projectile: true });
     }
   }
 
@@ -399,6 +403,6 @@ export const icicleModule: EffectModule = {
     f.add(s, 'damage', 1, 150, 1);
     f.add(s, 'shatterDamage', 1, 100, 1);
     f.add(s, 'mode', ['auto', 'icicle', 'shatter']);
-    f.add(s, 'look', ['stylized', 'classic']);
+    f.add(s, 'look', ['stylized', 'classic', 'tuned']);
   },
 };

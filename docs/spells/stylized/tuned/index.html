@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolde tuned try</title>
+<style>
+  :root { --bg: #14121c; --card: #1e1b29; --text: #ece8f4; --dim: #a59fb6; --line: #2f2a40; --accent: #8fd0ff; --ok: #8fe3a5; --no: #f0a37a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1160px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .lead { color: var(--dim); margin: 0 0 18px; max-width: 780px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 26px; }
+  h2 { font-size: 19px; margin: 0 0 8px; }
+  ul { margin: 0 0 14px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .no { color: var(--no); font-weight: 600; }
+  video, img { width: 100%; display: block; border-radius: 8px; background: #000; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--accent); }
+  .lbl { display: flex; justify-content: space-between; color: var(--dim); font-size: 12px; margin: 12px 2px 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  code { background: #2a2638; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Isolde, "tuned": trying the mentor's notes</h1>
+  <p class="lead">A test, not a change to the game. The VFX Apprentice article (a senior artist reviewing three student effects) and two more research notes pointed at a few blind spots in our spells. I tried four fixes on Isolde's frost hits and filmed them beside her current look. Left column: the look the game has now. Right column: the try. It only shows with <code>?fx=tuned</code> in the address. Without it the game builds and plays exactly what it did before (same fight, checked).</p>
+
+  <section>
+    <h2>What was tried, and what you can see</h2>
+    <ul>
+      <li><span class="ok">Works: the floor sigil leaves soon after the hit.</span> Now it stays up to 0.9 s after the damage and turns paler and whiter as it fades, so it looks like a danger zone that is still live (Winter's Shatter, t=1.4 and 1.6). In the try it cools to deep blue and is gone about 0.3 s after the hit.</li>
+      <li><span class="ok">Works: a frost-blue hit flash instead of a near-white one.</span> Isolde told the arena to flash the struck body pale ice (#c9efff), which reads as white. In the try it flashes her body blue (#4fb4e8): the body turns frost-coloured for a moment instead of washing out (Hoarfrost, t=0.467 to 0.53). The same colour also tints the damage numbers.</li>
+      <li><span class="no">Not visible: the hit played in steps.</span> The star now comes first, the ring and blades 2 frames later, the dark scorch and sparks after them, and the glints only once the main hit is over (the article: embers only after the main effect). It is real in the code, but at the moment of the hit you can't see it: the body flash and the red warning disc cover it, and on the R the first frames sit behind the black impact frame.</li>
+      <li><span class="no">Not visible: a short glow on the floor at the hit</span> (the article: an effect that lights nothing around it feels wrong; fake the light with a flat card). It lies under the red warning disc, which is still bright at that moment.</li>
+    </ul>
+    <p><b>What the try really showed:</b> at the moment of impact, what you see is drawn by the game, not by Isolde's spell. The struck body's flash and the red warning disc (which stays about 0.2 s after the hit) are the two loudest things on screen. Our frost layers come through only after them. So the next experiments are the warning disc's exit (it could vanish on the hit frame) and the flash colour of every hero. Both are game-wide changes, in <code>src/arena.ts</code>, a shared engine file.</p>
+    <p><b>At the real camera distance</b> (the "game camera" pictures below), all of this is small: a hit is a coin-sized spot on a phone. Our written recipe for "game camera" sheets uses half the real distance, so we have been judging spells bigger than a player sees them.</p>
+  </section>
+
+  <section>
+    <h2>Hoarfrost (W): the bite</h2>
+    <div class="lbl"><span>NOW</span><span>TRY</span></div>
+    <video src="w-slow.mp4" controls loop muted playsinline></video>
+    <p class="lead" style="margin-top:6px">Quarter speed, filmed at 60 frames a second, 2.5 times closer than the game's camera. <a href="w-real.mp4" style="color:var(--accent)">Real speed</a>.</p>
+    <details open><summary>Still frames (close)</summary><img src="w-close.jpg" alt="Hoarfrost now and tuned, close"></details>
+    <details><summary>Same, in grey (does the hit read by brightness alone?)</summary><img src="w-close-grey.jpg" alt="Hoarfrost, grey"></details>
+    <details><summary>From the game's own camera, real distance</summary><img src="w-game.jpg" alt="Hoarfrost from the game camera"></details>
+  </section>
+
+  <section>
+    <h2>Winter's Shatter (R): the strike</h2>
+    <div class="lbl"><span>NOW</span><span>TRY</span></div>
+    <video src="r-slow.mp4" controls loop muted playsinline></video>
+    <p class="lead" style="margin-top:6px">Quarter speed, 60 frames a second, 2.5 times closer. <a href="r-real.mp4" style="color:var(--accent)">Real speed</a>. The black frame with lines at t=0.8 is the R's impact frame.</p>
+    <details open><summary>Still frames (close)</summary><img src="r-close.jpg" alt="Winter's Shatter now and tuned, close"></details>
+    <details><summary>Same, in grey</summary><img src="r-close-grey.jpg" alt="Winter's Shatter, grey"></details>
+    <details><summary>From the game's own camera, real distance</summary><img src="r-game.jpg" alt="Winter's Shatter from the game camera"></details>
+  </section>
+
+  <section>
+    <h2>Checks</h2>
+    <ul>
+      <li>All four of Isolde's spells pass the tool's self-test in all three looks (old, now, try), also after the targets are shuffled: no errors, no broken frames.</li>
+      <li>The speed test's Harbour duel plays the same fight with the try as without it (print <code>d8b98583</code> in both). Nothing is made in the middle of a fight; the try's floor glow is built only when <code>?fx=tuned</code> asks for it.</li>
+      <li>Type check passes. Rules, damage, timing and warnings are untouched: only the drawing and the flash colour differ.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -130,12 +130,16 @@ export class WintersShatter implements Effect {
     this.breath.blow(this.hand, this.dir, 2.4, 0.3);
     if (this.styl) {
       this.gather.fire(this.hand, 0, HIT_T);
-      this.mark.fire(this.foe, 0);
+      this.mark.fire(this.foe, 0, 1.0, this.tuned);
     }
   }
 
   private get styl() {
-    return this.settings.look === 'stylized';
+    return this.settings.look !== 'classic';
+  }
+
+  private get tuned() {
+    return this.settings.look === 'tuned';
   }
 
   private reset() {
@@ -207,7 +211,7 @@ export class WintersShatter implements Effect {
       this.v1.copy(this.foe).setY(CHEST);
       this.snow.scatter(this.v1, 24, 4, 0.9);
       this.shake = Math.max(this.shake, 0.25);
-      if (this.styl) this.breakFx.fire(this.foe, t, CHEST);
+      if (this.styl) this.breakFx.fire(this.foe, t, CHEST, this.tuned);
     }
     this.layout(t);
     if (this.styl) {
@@ -254,10 +258,11 @@ export class WintersShatter implements Effect {
     this.crystals.shards.burst(this.v2, 20, 6, 0.5, 0.22);
     this.snow.scatter(this.v2, 16, 3.4, 0.8);
     this.shake = 0.45;
-    if (this.styl) this.strikeFx.fire(this.foe, this.time, CHEST);
+    if (this.styl) this.strikeFx.fire(this.foe, this.time, CHEST, this.tuned);
+    if (this.tuned) this.mark.endAt(this.time);
     if (!ctx || !this.target) return;
     ctx.hit(this.target, {
-      damage: this.settings.damage, knock: 2.5, from: ctx.caster.group.position.clone(), color: FROST_CSS.hot, projectile: true,
+      damage: this.settings.damage, knock: 2.5, from: ctx.caster.group.position.clone(), color: this.tuned ? FROST_CSS.body : FROST_CSS.hot, projectile: true,
     });
   }
 
@@ -336,6 +341,6 @@ export const wintersShatterModule: EffectModule = {
     const s = (effect as WintersShatter).settings;
     f.add(s, 'loop');
     f.add(s, 'damage', 1, 200, 1);
-    f.add(s, 'look', ['stylized', 'classic']);
+    f.add(s, 'look', ['stylized', 'classic', 'tuned']);
   },
 };

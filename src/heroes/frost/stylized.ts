@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CURVES, GpuParticles, PathData, Ribbon, SurfaceMesh, cv, gr } from '../../effects/stylized';
+import { tunedBuilt } from '../../effects/stylized/look';
 
 /**
  * Isolde's stylized look (2026-12-01): the pieces her four spells draw with when `settings.look` is 'stylized' (the default;
@@ -132,7 +133,11 @@ export class FrostBurst extends Piece {
   readonly o: Required<BurstOptions>;
   sigil?: SurfaceMesh; ring?: SurfaceMesh; dome?: SurfaceMesh; blades?: SurfaceMesh; star?: SurfaceMesh;
   scorch?: SurfaceMesh; column?: SurfaceMesh; sparks?: GpuParticles; glints?: GpuParticles;
+  /** The 'tuned' look's floor glow: a soft light the hit throws on the floor for a few frames (built only for `?fx=tuned`). */
+  glow?: SurfaceMesh;
   private floor: SurfaceMesh[] = [];
+  /** Whether the sigil's ramp is baked for the 'tuned' look (it cools to deep blue and fades sooner). */
+  private tunedNow = false;
   constructor(opts: BurstOptions) {
     super();
     const o = (this.o = {
@@ -148,6 +153,16 @@ export class FrostBurst extends Piece {
         additive: 0, alpha: 0.7, gradMap: 'noise', grad: gr('#07101e', '#12233d', '#2a4468'), fadeV0: 0, fadeV1: 0.7, intensity: 1,
       });
       this.layers.push(this.scorch); this.floor.push(this.scorch);
+    }
+    if (tunedBuilt() && (o.ring || o.star || o.column)) {
+      // Light on the floor for a few frames at the hit (VFX Apprentice: a beam that lights nothing feels wrong; fake the light
+      // with a flat card, not a lamp). Soft to the edge and inside the reach, so it reads as light, not as a second ring.
+      this.glow = new SurfaceMesh({
+        prim: 'disc', size: [R * 0.9, 1, R * 0.9], sizeCurve: cv(0, 0.7, 0.3, 1, 1, 1.05), visCurve: cv(0, 1, 0.35, 0.6, 1, 0),
+        noise: 'none', fill: 1, cut: 0, soft: 0, core: 0, edgeBoost: 0, gradMap: 'v', grad: gr(FS.hot, FS.body, FS.deep),
+        fadeV0: 0, fadeV1: 1, intensity: 0.45 * k,
+      });
+      this.layers.push(this.glow); this.floor.push(this.glow);
     }
     if (o.sigil) {
       this.sigil = new SurfaceMesh({
@@ -218,24 +233,53 @@ export class FrostBurst extends Piece {
     }
   }
 
-  /** Starts the burst at `feet` (on the floor) at clock `t`; `chest` is where the star and the sparks come from. */
-  fire(feet: THREE.Vector3, t: number, chest = 1.0) {
+  /**
+   * Starts the burst at `feet` (on the floor) at clock `t`; `chest` is where the star and the sparks come from. `tuned` (the
+   * 'tuned' look, an experiment): the hit plays in steps instead of all on one frame (the star and the floor glow on the hit
+   * frame, the ring and blades two frames later, the scorch and sparks after them, the glints only once the main hit is over),
+   * and a hit's sigil cools to deep blue and is gone 0.4 s after, so it no longer reads as a live hit area.
+   */
+  fire(feet: THREE.Vector3, t: number, chest = 1.0, tuned = false) {
     this.on = true;
     const o = this.o;
-    const set = (m: SurfaceMesh | undefined, dur: number, y: number) => {
+    if (tuned !== this.tunedNow) this.tune(tuned);
+    const f = tuned ? 1 / 30 : 0; // two frames at 60 fps
+    const set = (m: SurfaceMesh | undefined, dur: number, y: number, delay = 0) => {
       if (!m) return;
-      m.o.start = t; m.o.dur = dur;
+      m.o.start = t + delay; m.o.dur = dur;
       m.obj.position.set(feet.x, y, feet.z);
     };
-    set(this.scorch, o.linger, 0.03);
-    set(this.sigil, o.linger, 0.05);
-    set(this.ring, 0.5, 0.07);
-    set(this.blades, 0.5, 0.04);
-    set(this.dome, 0.16, 0);
+    const hit = !!(this.ring || this.star || this.column);
+    set(this.scorch, o.linger, 0.03, 2 * f);
+    set(this.sigil, tuned && hit ? Math.min(o.linger, 0.4) : o.linger, 0.05);
+    set(this.ring, 0.5, 0.07, f);
+    set(this.blades, 0.5, 0.04, f);
+    set(this.dome, 0.16, 0, f);
     set(this.column, 0.9, 0);
     set(this.star, 0.28, chest);
-    if (this.sparks) { this.sparks.o.start = t; this.sparks.emit(new THREE.Vector3(feet.x, chest * 0.5, feet.z)); }
-    if (this.glints) { this.glints.o.start = t; this.glints.emit(new THREE.Vector3(feet.x, chest * 0.85, feet.z)); }
+    if (this.glow) { if (tuned) set(this.glow, 0.14, 0.06); else this.glow.o.start = -1e9; }
+    if (this.sparks) { this.sparks.o.start = t + 1.5 * f; this.sparks.emit(new THREE.Vector3(feet.x, chest * 0.5, feet.z)); }
+    if (this.glints) { this.glints.o.start = t + (tuned ? 0.12 : 0); this.glints.emit(new THREE.Vector3(feet.x, chest * 0.85, feet.z)); }
+  }
+
+  /**
+   * The 'tuned' look: the warning sigil under a target (a sigil-only burst fired at the cast) is gone soon after the hit at `t`
+   * instead of lingering, fading over its last 40% from the hit on.
+   */
+  endAt(t: number) {
+    if (!this.sigil) return;
+    const s = this.sigil.o, a = t - s.start;
+    if (a > 0) s.dur = Math.min(a / 0.6, a + 0.3);
+  }
+
+  /** Bakes the sigil's ramp for one look or the other (only when the look changes: no object is made). */
+  private tune(on: boolean) {
+    this.tunedNow = on;
+    const s = this.sigil;
+    if (!s) return;
+    s.o.grad = on ? gr(0, FS.body, 0.6, FS.body, 1, FS.deep) : gr(FS.body, FS.hot);
+    s.o.visCurve = on ? cv(0, 1, 0.6, 1, 1, 0) : cv(0, 1, 0.65, 1, 1, 0);
+    s.sync();
   }
 
   /** Keeps the floor pieces under `feet` (a body that moves while the burst plays). */
