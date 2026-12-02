@@ -12,9 +12,10 @@ The user sent a VFX Apprentice article (a senior artist reviewing student effect
 - Try: a third look `tuned` for Isolde, only with `?fx=tuned` (or `FX_LOOK='tuned'`); the default game builds and plays the same
   (fight print d8b98583 in both). Page: `docs/spells/stylized/tuned/index.html` (close and real-distance sheets, grey, 60 fps clips).
   Works: the floor sigil gone ~0.3 s after the hit (was up to 0.9 s, turning white); a frost-blue hit flash (#4fb4e8, was #c9efff).
-  Not visible: the hit in steps and a floor glow, both under the body flash and the red warning disc (stays ~0.2 s after the hit).
+  Hidden on the hits: the hit in steps and a floor glow (both seen working on Rime Armour); they lie under the body flash and the red
+  warning disc, which stays ~0.2 s after the hit (tool page and a real CPU duel alike).
 - Next (waits on the user): keep the two that work in the default look? Then the game-wide ones: the warning disc vanishing on the
-  hit frame and the hit flash colours (`src/arena.ts`, a shared engine file).
+  hit frame (`src/effects/telegraph.ts`) and every hero's hit flash colour (`src/arena.ts`, a shared engine file).
 
 ## Isolde in the stylized look, the first game hero (2026-12-01): pushed, NOT live; WAITING on the user's look
 

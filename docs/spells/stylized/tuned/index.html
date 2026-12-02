@@ -35,10 +35,10 @@
     <ul>
       <li><span class="ok">Works: the floor sigil leaves soon after the hit.</span> Now it stays up to 0.9 s after the damage and turns paler and whiter as it fades, so it looks like a danger zone that is still live (Winter's Shatter, t=1.4 and 1.6). In the try it cools to deep blue and is gone about 0.3 s after the hit.</li>
       <li><span class="ok">Works: a frost-blue hit flash instead of a near-white one.</span> Isolde told the arena to flash the struck body pale ice (#c9efff), which reads as white. In the try it flashes her body blue (#4fb4e8): the body turns frost-coloured for a moment instead of washing out (Hoarfrost, t=0.467 to 0.53). The same colour also tints the damage numbers.</li>
-      <li><span class="no">Not visible: the hit played in steps.</span> The star now comes first, the ring and blades 2 frames later, the dark scorch and sparks after them, and the glints only once the main hit is over (the article: embers only after the main effect). It is real in the code, but at the moment of the hit you can't see it: the body flash and the red warning disc cover it, and on the R the first frames sit behind the black impact frame.</li>
-      <li><span class="no">Not visible: a short glow on the floor at the hit</span> (the article: an effect that lights nothing around it feels wrong; fake the light with a flat card). It lies under the red warning disc, which is still bright at that moment.</li>
+      <li><span class="no">Hidden on the hits: the hit played in steps.</span> The star now comes first, the ring and blades 2 frames later, the dark scorch and sparks after them, and the glints only once the main hit is over (the article: embers only after the main effect). It is real in the code, but at the moment of the hit you can't see it: the body flash and the red warning disc cover it, and on the R the first frames sit behind the black impact frame. Where nothing covers it (Rime Armour, below) the ring clearly arrives a few frames after the first light.</li>
+      <li><span class="no">Hidden on the hits: a short glow on the floor at the hit</span> (the article: an effect that lights nothing around it feels wrong; fake the light with a flat card). It works (Rime Armour, below: a blue light on the floor for the first frames), but on the hits it lies under the red warning disc, which is still bright at that moment. It reads as a flat blue disc; a keeper would need a softer edge.</li>
     </ul>
-    <p><b>What the try really showed:</b> at the moment of impact, what you see is drawn by the game, not by Isolde's spell. The struck body's flash and the red warning disc (which stays about 0.2 s after the hit) are the two loudest things on screen. Our frost layers come through only after them. So the next experiments are the warning disc's exit (it could vanish on the hit frame) and the flash colour of every hero. Both are game-wide changes, in <code>src/arena.ts</code>, a shared engine file.</p>
+    <p><b>What the try really showed:</b> at the moment of impact, what you see is drawn by the game, not by Isolde's spell. The struck body's flash and the red warning disc (which stays about 0.2 s after the hit, on the tool page and in a real CPU duel alike) are the two loudest things on screen. Our frost layers come through only after them. So the next experiments are the warning disc's exit (it could vanish on the hit frame) and the flash colour of every hero. Both are game-wide changes: the disc in <code>src/effects/telegraph.ts</code>, the flash in <code>src/arena.ts</code> (a shared engine file).</p>
     <p><b>At the real camera distance</b> (the "game camera" pictures below), all of this is small: a hit is a coin-sized spot on a phone. Our written recipe for "game camera" sheets uses half the real distance, so we have been judging spells bigger than a player sees them.</p>
   </section>
 
@@ -60,6 +60,13 @@
     <details open><summary>Still frames (close)</summary><img src="r-close.jpg" alt="Winter's Shatter now and tuned, close"></details>
     <details><summary>Same, in grey</summary><img src="r-close-grey.jpg" alt="Winter's Shatter, grey"></details>
     <details><summary>From the game's own camera, real distance</summary><img src="r-game.jpg" alt="Winter's Shatter from the game camera"></details>
+  </section>
+
+  <section>
+    <h2>Rime Armour (E): the floor glow and the steps, uncovered</h2>
+    <p class="lead">Isolde casting it on herself: no warning disc and no hit flash on top. Very close, 1/60 s steps. In the try, a blue light lies on the floor for the first frames, and the ring of ice cells comes a few frames later instead of on the first frame.</p>
+    <div class="lbl"><span>NOW</span><span>TRY</span></div>
+    <img src="e-glow.jpg" alt="Rime Armour's first frames, now and tuned">
   </section>
 
   <section>

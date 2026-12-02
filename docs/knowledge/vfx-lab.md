@@ -157,7 +157,8 @@ page as a blob to the sink rather than returning it as text: a returned image fi
 4. Check:
    - the self-test in both looks, with the same hits, also after `vfx.arena.shuffle()`;
    - the speed test's print must be the same in both looks; if it differs, something is created mid-fight (section 2);
-   - sheets from the game camera (`_pair(..., {settings, caster: [0, 0, 8], game: 0.5})`);
+   - sheets from the game camera at its real distance (`game: 1`), and close ones (`game: 0.4, camAt: [x, z]`) for detail; half the
+     distance (`game: 0.5`) makes a spell look bigger than a player sees it (docs/knowledge/vfx-critique.md); clips at `fps: 60`;
    - a duel film (`_duelLook`);
    - the shader count after the warm-up;
    - the fight simulator, run with `--browser msedge` on this computer, which has Edge and not Chrome.
