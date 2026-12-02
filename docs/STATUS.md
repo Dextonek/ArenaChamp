@@ -3,9 +3,9 @@
 
 
 
-## Pushed 2026-12-01: GitHub main is 3a05e920 (up to Isolde's stylized look and the vfx.lab notes). NOT deployed: the live game still has the old Isolde, no stylized layers, no showpiece/model-budget changes since 6740d0ab.
+## Pushed 2026-12-02: GitHub main is up to 23bec044 (Isolde's look with the early sigil exit and frost-blue hit flash, the VFX mentor research and the `?fx=tuned` try). NOT deployed: the live game still has the old Isolde, no stylized layers, no showpiece/model-budget changes since 6740d0ab.
 
-## Research and a try: a mentor's notes on game VFX, Isolde "tuned" (2026-12-02): two changes KEPT in her default look; committed, NOT pushed, NOT live
+## Research and a try: a mentor's notes on game VFX, Isolde "tuned" (2026-12-02): two changes KEPT in her default look; pushed, NOT live
 The user sent a VFX Apprentice article (a senior artist reviewing student effects): "research this deeply", then "experiment with it".
 - Report: `docs/knowledge/vfx-critique.md` (the article's four blind spots, how pros judge, our eight blind spots, ranked experiments);
   notes in `docs/knowledge/vfx-critique-research/`.
