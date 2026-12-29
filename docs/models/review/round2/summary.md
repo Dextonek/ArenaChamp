@@ -1,3 +1,6 @@
+**Next:** [round 3](../round3/index.html): the four looks you decided to fix from the list below (fallen rulers, Ash's legs, the Heart's
+crown, the Crow King's staff) and Ash on the lava, with before and after.
+
 # In short
 
 The user (2026-11-16): "make the agents look at all models we made and correct them; there may be clipping or bad direction; make it

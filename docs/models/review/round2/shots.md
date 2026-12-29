@@ -28,3 +28,26 @@ metres, so it leaves the hand and still arrives where it does now.
 
 Checks after: the four perf prints (they must not move: y is drawn only), and a look at a bowman's and the Crow King's shot from the
 game's camera.
+
+# Fixed after (2026-11-16)
+
+Two items of the lists, done after the round (notes: [fixed-after/README.md](fixed-after/README.md)).
+
+**Floor 41: the places and the armies' homes off the standards' stone feet.** The west and east ridges and the north works (the west had the
+same fault) now have their stand and their two armies' homes 1.5 m clear of the 0.9 m foot, on its outer side; re-baked from the same seed,
+only those 9 points moved; the hub's pack table re-written; the route bot clears the floor with four stars and no fall. Woken at home,
+before, each army crowds onto and round the foot; after, it waits behind the standard. Left before, right after (west, east, north):
+
+![Floor 41's three standards, before and after](fixed-after/f41-sheet.jpg)
+
+**Where shots leave.** The net caster's and slinger's bolts now leave at 1.75 m, the bowman's at 1.8 m, the thorn sprite's at 1.28 m (their
+hands at the release, measured in the game), and glide down to 1.1 m over their first 4 m (`ProjectileOptions.height` in
+`src/effects/projectile.ts`; the look's `shotY`). Hits are found and reported as before: the hero prints (Anka, Kaia, Sefu) and the perf
+prints of world-3, world-5 and raid-party are the same before and after. The rulers needed nothing: none fires a bolt from its hand; its Fan
+of Light already starts at 1.4 m times its size (3.6 m), its volleys come from sentries. Top the bowman, bottom the slinger; left before,
+right after:
+
+![A bowman's and a slinger's shot from the side, before and after](fixed-after/shots-sheet.jpg)
+
+The Lamp Warden's Fan of Light from the side (unchanged; the beams leave 3.58 m up, from its outstretched arm): ![The Lamp Warden's fan from
+the side](fixed-after/fan-lamp-warden-side.jpg)
